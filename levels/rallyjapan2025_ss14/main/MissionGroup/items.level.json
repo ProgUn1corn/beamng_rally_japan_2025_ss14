@@ -1,0 +1,6 @@
+{"name":"terrain","class":"SimGroup","persistentId":"14b2f931-acd6-4625-8f9a-1f8487f05637","__parent":"MissionGroup"}
+{"name":"surroundings","class":"SimGroup","persistentId":"d8465fe5-9472-4b37-b33d-c3d45406f2ec","__parent":"MissionGroup"}
+{"name":"structures","class":"SimGroup","persistentId":"b0b9016e-684b-48b8-b875-45d93e3c409c","__parent":"MissionGroup"}
+{"name":"stage","class":"SimGroup","persistentId":"d50a82e2-5ebf-4da0-b832-17698a8bf0d6","__parent":"MissionGroup"}
+{"name":"event","class":"SimGroup","persistentId":"48400da2-2905-478d-9cd1-6c71c4d2846c","__parent":"MissionGroup"}
+{"name":"PlayerDropPoints","class":"SimGroup","persistentId":"490331cb-1852-4cc2-8dc9-4fea9019a941","__parent":"MissionGroup"}

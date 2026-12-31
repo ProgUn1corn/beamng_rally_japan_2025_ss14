@@ -1,0 +1,9 @@
+{
+  "title": "Rally Japan 2025 SS14 - Toyota City SSS",
+  "description": "Toyota City, Aichi, Japan. This level is under development.",
+  "authors": "ProgUn1corn",
+  "defaultDate": {"year": 2025, "month": 11, "day": 8},
+  "isAuxiliary": true,
+  "supportsTraffic": false,
+  "supportsTimeOfDay": false
+}
