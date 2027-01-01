@@ -34,17 +34,16 @@ def add_start_control(script,devices):
     code=Path('start_control.lua').read_text(encoding='utf8')
     code=f'local ss14Mark, ss14Axis = vec3({lua(pos)}), vec3({lua(axis)})\n'+code
     assert len({o['name'] for o in devices})==len(devices)
-    assert collections.Counter(o['physicsProp'] for o in devices)=={'anticut':33,'cones':77}
+    assert collections.Counter(o['physicsProp'] for o in devices)=={'anticut':32,'staticPost':1}
     rows=[]
     for o in devices:
-        pose=lua([*o['position'],*o['rotationMatrix'][:2]])
-        model=o['physicsProp']
-        config=o['shapeName'].lstrip('/')
-        assert config.startswith('vehicles/'+model+'/')
-        rows.append(f'  {{"{o["name"]}", {pose}, "{model}", "{config}"}}')
+        dx,dy=o['rotationMatrix'][:2]
+        pose=lua([*o['position'],dy,-dx])
+        if o['physicsProp']=='staticPost':pose+=', true'
+        rows.append(f'  {{"{o["name"]}", {pose}}}')
     code+='\nlocal ss14Devices = {\n'+',\n'.join(rows)+'\n}\n'+Path('course_props.lua').read_text(encoding='utf8')
     update='function M.onUpdate(dtReal)'
-    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end\n  if deviceIndex <= #ss14Devices then placeCourseProp() end')
+    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end\n  updateCoursePosts()')
 
 def cut_source(work):
     # Geometry near either bridge level and in the paved courts must be clear.
@@ -285,6 +284,8 @@ function M.onClientStartMission()
   ss14OwnClock = false""")
     devices=[o for o in props if o.get('physicsProp')]
     changed[b+'mainLevel.lua']=add_start_control(script,devices).encode()
+    # Static posts load before the first vehicle requests the stock material.
+    changed[ART+'post/main.materials.json.link']=(json.dumps(dict(path='/vehicles/anticut/main.materials.json',type='normal'))+'\n').encode()
     groups=collections.defaultdict(list)
     mats=palette.palette()
     names=set()
@@ -323,7 +324,9 @@ function M.onClientStartMission()
                 offsets=m.col.obj(f,offsets)
                 m.col.name=original
     from audience import batch_standing
-    props=batch_standing([o for o in props if not o.get("physicsProp")],changed)
+    # All posts keep a static render mesh. Lua hides it while a physical post is here.
+    for device in devices:device.pop('physicsProp')
+    props=batch_standing(props,changed)
     for o in props+ambience:
         assert o['name'] not in names and o['name'] not in mats,o['name'];names.add(o['name'])
         groups[o['__parent']].append(o)

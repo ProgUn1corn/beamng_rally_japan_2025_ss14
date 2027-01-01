@@ -164,7 +164,7 @@ def arrival():
 pregrid=arrival()
 
 def dressing(ms,props,work):
-    from furnish import place,marker,cone,course_cone,CONTROL,ground
+    from furnish import place,marker,cone,CONTROL,ground
     from landscape import linked
     from paving import mapping
     top=work.surface
@@ -251,7 +251,7 @@ def dressing(ms,props,work):
     for x,y in [(x,y) for x in (-47.65,-40.17) for y in np.arange(-24,32.,7.2)]+[(x,-35.35) for x in (-41.,-35.,-29.,-23.)]+[(-17.14,y) for y in (-25.,-19.,-13.,-7.)]+[(-23.91,y) for y in (-24.,-18.,-12.,-6.,.0)]+[(-22.,2.27),(-16.8,2.62),(-7.5,-4.23),(-5.,-4.18)]+[(0.,y) for y in np.arange(5.,23.,4.15)]:
         p=lot(x,y)
         p[2]=top(p)
-        course_cone(props,p,E)
+        cone(props,p,E,sc=.99)
     for x in [-10.37,-11.4]:
         for d in np.linspace(-3.,3.,5):cone(props,entry(x,d),EW)
     # Close the parking aisle ahead of the clock. Keep its paving continuous.

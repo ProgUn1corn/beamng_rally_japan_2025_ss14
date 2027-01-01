@@ -1,6 +1,6 @@
 """Low pale flower beds just before the western arch."""
 from directions import *
-from furnish import course_cone
+from furnish import cone
 from ohashi import slab
 def make(ms,props,work):
     m=Mesh('bridge_flowers','None','ss14_landscape');ms.append(m)
@@ -44,5 +44,5 @@ def make(ms,props,work):
     for d in [.066,-.093,-.26]:panel(m,'blue_sign',b+.031*n+d*Z,x,Z,.387,.029)
     stroke(m,'white_sign',b+.667*Z+n*.031,x,Z,[(.16,0),(-.154,0)],.064)
     stroke(m,'white_sign',b+.667*Z+n*.034,x,Z,[(-.039,-.118),(-.166,0),(-.039,.118)],.059)
-    course_cone(props,ramp.P(226.49,3.913),ramp.T(226.49),CONTROL)
+    cone(props,ramp.P(226.49,3.913),ramp.T(226.49),CONTROL,1.03)
 

@@ -241,7 +241,7 @@ def arrow(m,top,p,t,scale=1.):
         a[...,2]=top(a)+.011
         m.grid('paint',a,reverse=sign>0)
 def yard(top,m,stone,steel,props,ms):
-    from furnish import cone,course_cone
+    from furnish import cone
     # Follow the service lane around the short-stay bays, through the south
     # exit gantry and onto the asphalt ramp. Use flat, non-colliding paint.
     centre=l.Line('service_centre',[(655.,54.),(654.46,50.59),(652.25,46.48),
@@ -292,7 +292,7 @@ def yard(top,m,stone,steel,props,ms):
     for x,y in [(-76.4,42.79),(-71.45,42.79),(-62.7,42.79),(-54.,42.79),
                 (-49.48,41.98),(-47.73,39.),(-47.66,35.5),(-40.23,36.2),
                 (-40.07,41.35),(-40.3,45.41),(-43.13,48.37),(-47.18,48.68)]:
-        course_cone(props,lot(x,y),D,group)
+        cone(props,lot(x,y),D,group,.968)
 
 def make(ms,props,work):
     top=Surface(ms,work,extra=['link_river_deck','kuzumi_carriageways'])

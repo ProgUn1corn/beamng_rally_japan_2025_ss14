@@ -27,7 +27,7 @@ def save():
     # Keep the individual editable transforms in the Blender source.
     instances=json.loads(Path('ss14_instances.json').read_text())
     for o in instances:
-        if o.get('physicsProp'):
+        if o.get('physicsProp')=='anticut':
             meta['objects'][o['name']]=dict(o,collisionType='JBeam')
     standing=[o for o in instances
               if '/rj25_fan_stand_' in o.get('shapeName','')]

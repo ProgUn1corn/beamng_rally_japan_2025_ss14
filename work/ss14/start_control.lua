@@ -41,7 +41,7 @@ local function positionStartCar()
   local car = be:getPlayerVehicle(0)
   if not car or car:getID() ~= id then return end
   staged = nil
-  if core_replay and core_replay.state and core_replay.state.state == 'playing' then return end
+  if core_replay and core_replay.state and core_replay.state.state == 'playback' then return end
   if car:getJBeamFilename() == 'unicycle' then return end
   local p = car:getPosition()
   local rel = p - startMark

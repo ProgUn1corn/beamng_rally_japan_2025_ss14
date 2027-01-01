@@ -33,18 +33,14 @@ def barrel(props,work,uv,n=5,spacing=.594,dir=bd):
         place(props,'sandbarrel',xyz(c,base_z(c)-.007),dir,[.45,.45,.521],'Collision Mesh',CONTROL)
 def cone(props,p,tangent,group=SUPPORT,sc=1.):
     place(props,'cone',p,tangent,1.26*sc,group=group)
-def course_cone(props,p,tangent,group=SUPPORT):
-    # Use the small orange single-band physical cone on the driving route.
-    # The static cones behind closures and at service tents stay instanced.
-    name='cone_'+str(len(props)).zfill(5)
-    props.append(shape(name,'/vehicles/cones/small_orange_white_single.pc',p,
-                       orient(tangent),group=group,physicsProp='cones'))
-def marker(props,line,s,d,side=1):
-    # Keep the slot in the placement sequence so other prop IDs stay stable.
-    # package.py passes these references to the level script, never TSStatic.
+def marker(props,line,s,d,side=1,dynamic=True):
+    # The stock vehicle faces along local -Y. Its static twin has no collision.
     name='anticut_'+str(len(props)).zfill(5)
-    props.append(shape(name,'/vehicles/anticut/default.pc',line.P(s,d),
-                       orient(line.T(s)*side),group=CONTROL,physicsProp='anticut'))
+    dx,dy=line.T(s)*side
+    post=shape(name,'/vehicles/anticut/anticut.dae',line.P(s,d),
+               orient([-dy,dx]),group=CONTROL)
+    post['physicsProp']='anticut' if dynamic else 'staticPost'
+    props.append(post)
 def signage(props,work):
     def board(name,line,s,d,side=1,base=.19,sc=1.):
         p=line.P(s,d)+Z*base
@@ -59,9 +55,9 @@ def signage(props,work):
     for d in start_flags:board('start',main,start,d,base=.105)
     board('end_of_area',main,area_end,3.359,base=.807,sc=.98)
     board('medical_point',main,first_aid,3.344,base=.818,sc=1.02)
-    for s in (38.46,51.93):course_cone(props,main.P(s,3.291),main.T(s))
+    for s in (38.46,51.93):cone(props,main.P(s,3.291),main.T(s))
     for s in (7.,10.,15.,18.,21.):
-        course_cone(props,main.P(s,-3.08),main.T(s))
+        cone(props,main.P(s,-3.08),main.T(s))
     # At the flying finish the official yellow boards and red boards are
     # about 100 m apart. The control itself is beyond both arches.
     for u,kind in [(finish_u-100.,'finish_entry'),(finish_u,'finish')]:
@@ -69,8 +65,8 @@ def signage(props,work):
     # The final zone ends on the far side of the bridge abutment.
     board('end_of_area',runout,.18,4.634,1,.34,.98)
     for u in (finish_u-102.,finish_u-98.,finish_u-2.,finish_u+2.):
-        course_cone(props,bridge.P(u+96,3.913),bd)
-    for u in (362.4,372.2,377.61):course_cone(props,bridge.P(u+96,4.06),bd)
+        cone(props,bridge.P(u+96,3.913),bd)
+    for u in (362.4,372.2,377.61):cone(props,bridge.P(u+96,4.06),bd)
     # Small station for the start officials along the school footpath.
     from east import gazebo
     def path_base(s,d):
@@ -87,10 +83,11 @@ def signage(props,work):
     lamp='floodlight_portable.dae'
     work.files[ART+'wca/'+lamp+'.link']=(json.dumps(dict(path='/levels/west_coast_usa/art/shapes/objects/'+lamp,type='normal'))+'\n').encode()
     props.append(shape('timing_tower','/'+ART+'wca/'+lamp,path_base(52.74,4.94),orient(main.T(52.74)),[.464,.465,.469],group=CONTROL))
-    for s in np.arange(446.,467.,3.55):course_cone(props,main.P(s,-3.236),main.T(s))
-    for s in np.arange(468.,484.,3.6):course_cone(props,main.P(s,-3.47),main.T(s))
+    for s in np.arange(446.,467.,3.55):cone(props,main.P(s,-3.236),main.T(s))
+    for s in np.arange(468.,484.,3.6):cone(props,main.P(s,-3.47),main.T(s))
     for s,d in [(796.,-3.154),(804.,-3.129),(938.,2.76),(954.,2.24),(983.,3.58),(1011.,2.45),(1104.,3.82)]:
-        marker(props,main,s,d)
+        # The continuous south inner barrier shields the post at 983 m.
+        marker(props,main,s,d,dynamic=s!=983.)
     for s,d in [(205.1,2.13),(208.81,2.19),(230.,2.21),(506.,2.41),(513.,2.32)]:
         marker(props,north,s,d)
     for l,s,d,side in [(main,219.,-3.,-1),(main,369.,3.18,1),(main,642.2,3.3,1),(main,699.1,-3.23,-1),(main,712.,-3.17,-1),(main,833.,-3.21,-1),(main,843.7,2.25,1),(main,850.,-2.53,-1),(ramp,206.,-3.386,-1)]:
@@ -156,7 +153,7 @@ def side_rails(ms,props):
                 p=steel(props,main,a,b,side)
                 if side<0 and a<=254.:reflectors(hardware,p)
     steel(props,main,924.5,939.1,1)
-    course_cone(props,main.P(939.18,2.55),main.T(939.))
+    cone(props,main.P(939.18,2.55),main.T(939.),sc=.97)
     for s in [208.,210.,212.,214.,700.8,703.5,707.5,710.3]:
         marker(props,main,s,main.edge(s,-1)-.24,-1)
     # Separate Japanese three-pipe pedestrian rail. Native W-beams cannot

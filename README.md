@@ -14,6 +14,14 @@ The minimap shows the routes from both service parks through regroup to STOP. Ci
 
 ![Toyota Ohashi and the stadium](work/ss14/extra_preview.jpg)
 
+## Replay performance
+
+All 130 traffic cones are static markers with no collision. Six stock BeamNG anti-cut posts cover 32 locations. As you drive, the map moves these posts to cover the locations within 25 m of your car. A post resets when the map reuses it. The post behind the south barrier always stays static.
+
+Earlier builds used 33 physical posts. On one PC, short Rally2 replay samples ran at 127–151 FPS with those posts alone and 31–33 FPS with 77 physical cones added. BeamNG records each physical prop as a separate vehicle.
+
+Older replays keep the props they recorded. Reload the updated map and record a new run to test playback performance.
+
 ## Local development
 
 Keep the repository in `mods/unpacked/beamng_rally_japan_2025_ss14`. BeamNG loads `levels/rally_japan_2025_ss14/` directly from this repository. To change the time, edit `startTime` and `time` in `main/MissionGroup/sky_and_sun/items.level.json` under that level. Reload the level to see the change.
