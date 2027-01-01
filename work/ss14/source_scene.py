@@ -27,7 +27,11 @@ def save():
                     meta[section][obj['name']]=obj
         # The game batches standing spectators with its forest renderer.
         # Keep the individual editable transforms in the Blender source.
-        standing=[o for o in json.loads(Path('ss14_instances.json').read_text())
+        instances=json.loads(Path('ss14_instances.json').read_text())
+        for o in instances:
+            if o.get('physicsProp')=='anticut':
+                meta['objects'][o['name']]=dict(o,collisionType='JBeam')
+        standing=[o for o in instances
                   if '/rj25_fan_stand_' in o.get('shapeName','')]
         assert len(standing)==sum(len(level.read(n).splitlines()) for n in level.namelist()
             if n.startswith(b+'forest/rj25_gallery_') and n.endswith('.forest4.json'))

@@ -102,6 +102,7 @@ def make(ms,props,work):
         (4.18,19.1),(4.18,13.3)])
     w.run('warm_oval',lot(*q.T),'paddock')
     w.run('warm_apron',lot(np.array([-69.,-52.]),np.array([48.75,48.75])),'paddock')
+    contacts(ms,w.layout)
     print('water barriers',w.count,'in',w.runs,'runs',flush=True)
     Path('block_layout.json').write_text(json.dumps(w.layout))
 if __name__=='__main__':

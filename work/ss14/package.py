@@ -30,15 +30,19 @@ def spawns():
         spawn(pregrid,8.,0.,'ss14_regroup','SS14  Sky Hall regroup'),
         spawn(link,0.,0.,'ss14_service_1','SS14  Service Park 1'),
         spawn(customer,0.,0.,'ss14_service_2','SS14  Service Park 2')]
-def add_start_control(script):
+def add_start_control(script,posts):
     assert 'function M.onUpdate(dtReal)' in script and 'function M.onVehicleSpawned' not in script
     pos=main.P(start,start_lane)
     axis=xyz(main.T(start),0.)
     def lua(v):return ', '.join(f'{x:.9f}' for x in v)
     code=Path('start_control.lua').read_text(encoding='utf8')
     code=f'local ss14Mark, ss14Axis = vec3({lua(pos)}), vec3({lua(axis)})\n'+code
+    sites=[[o['name'],*o['position'],*o['rotationMatrix'][:2]] for o in posts]
+    assert len(sites)==len({s[0] for s in sites})==33
+    rows=',\n'.join('  {"'+name+'", '+lua(v)+'}' for name,*v in sites)
+    code+='\nlocal ss14Posts = {\n'+rows+'\n}\n'+Path('anticut.lua').read_text(encoding='utf8')
     update='function M.onUpdate(dtReal)'
-    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end')
+    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end\n  if postIndex <= #ss14Posts then placeCoursePost() end')
 
 def cut_source(work):
     # Geometry near either bridge level and in the paved courts must be clear.
@@ -262,7 +266,8 @@ function M.onClientStartMission()
     script=script.replace('function M.onClientEndMission()',"""function M.onClientEndMission()
   if ss14OwnClock and gameplay_rallyStartClock then extensions.unload('gameplay_rallyStartClock') end
   ss14OwnClock = false""")
-    changed[b+'mainLevel.lua']=add_start_control(script).encode()
+    posts=[o for o in props if o.get('physicsProp')=='anticut']
+    changed[b+'mainLevel.lua']=add_start_control(script,posts).encode()
     groups=collections.defaultdict(list)
     mats=palette.palette()
     names=set()
@@ -301,7 +306,7 @@ function M.onClientStartMission()
                 offsets=m.col.obj(f,offsets)
                 m.col.name=original
     from audience import batch_standing
-    props=batch_standing(props,changed)
+    props=batch_standing([o for o in props if not o.get("physicsProp")],changed)
     for o in props+ambience:
         assert o['name'] not in names and o['name'] not in mats,o['name'];names.add(o['name'])
         groups[o['__parent']].append(o)

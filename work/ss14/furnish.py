@@ -33,10 +33,12 @@ def barrel(props,work,uv,n=5,spacing=.594,dir=bd):
         place(props,'sandbarrel',xyz(c,base_z(c)-.007),dir,[.45,.45,.521],'Collision Mesh',CONTROL)
 def cone(props,p,tangent,group=SUPPORT,sc=1.):
     place(props,'cone',p,tangent,1.26*sc,group=group)
-def marker(props,line,s,d,side=1,scale=.8):
-    p=line.P(s,d)
-    if line in (main,north,river,ramp) and abs(d)>line.W(s)/2:p=p-.045*Z
-    place(props,'s_corner_marker',p,line.T(s)*side,scale,group=CONTROL)
+def marker(props,line,s,d,side=1):
+    # Keep the slot in the placement sequence so other prop IDs stay stable.
+    # package.py passes these references to the level script, never TSStatic.
+    name='anticut_'+str(len(props)).zfill(5)
+    props.append(shape(name,'/vehicles/anticut/default.pc',line.P(s,d),
+                       orient(line.T(s)*side),group=CONTROL,physicsProp='anticut'))
 def signage(props,work):
     def board(name,line,s,d,side=1,base=.19,sc=1.):
         p=line.P(s,d)+Z*base
@@ -81,12 +83,12 @@ def signage(props,work):
     props.append(shape('timing_tower','/'+ART+'wca/'+lamp,path_base(52.74,4.94),orient(main.T(52.74)),[.464,.465,.469],group=CONTROL))
     for s in np.arange(446.,467.,3.55):cone(props,main.P(s,-3.236),main.T(s))
     for s in np.arange(468.,484.,3.6):cone(props,main.P(s,-3.47),main.T(s))
-    for s,d in [(796.,-3.154),(804.,-3.129),(938.,2.76),(954.,3.28),(983.,3.58),(1011.,2.45),(1104.,3.82)]:
-        marker(props,main,s,d,scale=.685)
-    for s,d in [(205.1,2.13),(208.81,2.19),(230.,2.21),(506.,2.41),(513.,2.54)]:
-        marker(props,north,s,d,scale=.89)
-    for l,s,d,side in [(main,219.,-3.,-1),(main,369.,3.18,1),(main,642.2,3.3,1),(main,699.1,-3.23,-1),(main,712.,-3.17,-1),(main,833.,-3.21,-1),(main,843.7,2.67,1),(main,850.,-2.53,-1),(ramp,206.,-3.386,-1)]:
-        marker(props,l,s,d,side,.69)
+    for s,d in [(796.,-3.154),(804.,-3.129),(938.,2.76),(954.,2.24),(983.,3.58),(1011.,2.45),(1104.,3.82)]:
+        marker(props,main,s,d)
+    for s,d in [(205.1,2.13),(208.81,2.19),(230.,2.21),(506.,2.41),(513.,2.32)]:
+        marker(props,north,s,d)
+    for l,s,d,side in [(main,219.,-3.,-1),(main,369.,3.18,1),(main,642.2,3.3,1),(main,699.1,-3.23,-1),(main,712.,-3.17,-1),(main,833.,-3.21,-1),(main,843.7,2.25,1),(main,850.,-2.53,-1),(ramp,206.,-3.386,-1)]:
+        marker(props,l,s,d,side)
     for l,s,d,ref in [(main,228.,-3.19,'left'),(main,780.,3.19,'right'),(main,834.,-3.1,'left'),(main,926.,-2.65,'left'),(main,985.45,-2.79,'left'),(main,1058.83,2.93,'right'),(main,1150.,-3.46,'left'),(river,11.,-3.83,'straight'),(north,515.,-2.69,'left'),(ramp,195.93,-3.25,'left')]:
         place(props,'s_corner_dir_'+ref,l.P(s,d),-l.T(s),.9,group=CONTROL)
 def steel_path(props,p,sign,omit_first=False):
@@ -150,7 +152,7 @@ def side_rails(ms,props):
     steel(props,main,924.5,939.1,1)
     cone(props,main.P(939.18,2.55),main.T(939.),sc=.97)
     for s in [208.,210.,212.,214.,700.8,703.5,707.5,710.3]:
-        marker(props,main,s,main.edge(s,-1)-.24,-1,.624)
+        marker(props,main,s,main.edge(s,-1)-.24,-1)
     # Separate Japanese three-pipe pedestrian rail. Native W-beams cannot
     # represent this open white tubular fence at the school and the crest.
     for label,lines,color in [

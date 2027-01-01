@@ -1,6 +1,6 @@
 """Temporary interlocking, two-tone reflector barriers used at Shirahama.
-Only two static shapes are loaded. Each has a linked low-poly detail and a
-smooth contact hull, isolated from the handles, reflector strips and feet.
+The two visual shells are instanced. Each uninterrupted row has a shared
+collision surface, independent of the moulded handles, slots and feet.
 """
 from surfaces import *
 from fabric import *
@@ -44,21 +44,98 @@ def module(ms,color):
         # Overlapping ears take the interlocking pin on the short end.
         for z in ((.147,.493) if sign>0 else (.28,.587)):
             m.box(mat,sign*.664*X+z*Z,.082*X,Y*.145,Z*.074)
-    for x in (-.405,.405):
-        m.box('iron',x*X+.741*Z,.133*X,Y*.089,Z*.012)
     m.tube(mat,[.0,0,.731],[0.,0.,.769],.079,10)
     m.box(mat,[0,0,.759],.132*X,.132*Y,Z*.019)
-    # Three continuous contact faces per side prevent snagging on trim.
+    # This shell is only for distant views.
     q=[[-.227,-.024],[.227,-.024],[.227,.209],[.14,.46],[.14,.736],[-.14,.736],[-.14,.46],[-.227,.209]]
-    for mo,x in ((m.col,.674),(m.lod,.66)):
-        v=np.array([[-x,y,z] for y,z in q]+[[x,y,z] for y,z in q])
-        f=[[i,(i+1)%8,(i+1)%8+8,i+8] for i in range(8)]
-        f.extend([[0,7,2,1],[7,6,3,2],[6,5,4,3],[8,9,10,15],[15,10,11,14],[14,11,12,13]])
-        mo.add(mat,v,f,smooth=False)
+    v=np.array([[x,y,z] for x in (-.66,.66) for y,z in q])
+    f=[[i,(i+1)%8,(i+1)%8+8,i+8] for i in range(8)]
+    f.extend([[0,7,2,1],[7,6,3,2],[6,5,4,3],[8,9,10,15],[15,10,11,14],[14,11,12,13]])
+    m.lod.add(mat,v,f,smooth=False)
     for sign in [-1,1]:
         y=sign*.145
         m.lod.patch('reflector',[-.356,y,.527],[.356,y,.527],[.356,y,.592],[-.356,y,.592],reverse=sign>0)
     return m
+
+def joined_rows(layout):
+    """Follow the ends of adjacent modules, including joins between layout runs."""
+    from scipy.spatial import cKDTree
+    a=np.array([r[1:] for r in layout])
+    delta=a[:,3:6]*a[:,6:]*.5
+    ends=np.stack((a[:,:3]-delta,a[:,:3]+delta),axis=1).reshape(-1,3)
+    links={}
+    for i,j in sorted(cKDTree(ends).query_pairs(.15)):
+        # The largest intentional seam at a layout boundary is 12 cm.
+        # A fork is ambiguous, so do not silently bridge a course opening.
+        assert i not in links and j not in links and i//2!=j//2
+        ends[i]=ends[j]=(ends[i]+ends[j])*.5
+        links[i]=j
+        links[j]=i
+    visited=set()
+    for start in sorted(range(len(ends)),key=lambda k:k in links):
+        if start//2 in visited:continue
+        path=[ends[start]]
+        ids=[]
+        i=start
+        while i//2 not in visited:
+            visited.add(i//2)
+            ids.append(i//2)
+            path.append(ends[i^1])
+            if i^1 not in links:break
+            i=links[i^1]
+        closed=(i^1 in links)
+        if closed:assert i==start
+        yield ids,np.array(path),closed
+    assert len(visited)==len(layout)
+
+def wall_strip(m,p,closed):
+    # Round the direction change locally. Each side has one shared edge
+    # through the full height, without a ledge for the wheel to climb.
+    if closed:p=p[:-1]
+    curve=[]
+    for i,v in enumerate(p):
+        if not closed and i in (0,len(p)-1):
+            curve.append(v)
+            continue
+        a,b=unit(v-p[i-1]),unit(p[(i+1)%len(p)]-v)
+        if a@b>.99985:
+            curve.append(v)
+            continue
+        for t in np.linspace(0.,1.,5 if a@b<.94 else 3):
+            curve.append(v+.32*(t*t*b-(1.-t)**2*a))
+    c=np.array(curve)
+    if closed:c=np.vstack((c,c[0]))
+    t=unit(np.diff(c,axis=0))
+    n=unit(np.cross(Z,t))
+    prev=n[-1] if closed else n[0]
+    last=n[0] if closed else n[-1]
+    a,b=np.vstack((prev,n)),np.vstack((n,last))
+    lateral=(a+b)/(1.+np.sum(a*b,axis=1)[:,None])
+    # Keep both rim and foot inside the visual profile. The slightly
+    # tapered wall replaces the stepped feet and separate module caps.
+    section=np.array([[-.216,-.025],[.216,-.025],[.143,.735],[-.143,.735]])
+    corners=c[:,None,:]+lateral[:,None,:]*section[None,:,0:1]+Z*section[None,:,1:2]
+    assert np.min(np.sum(np.diff(corners,axis=0)*t[:,None,:],axis=2))>0.
+    m.col.sweep('red_shell',c,lateral,Z,section,caps=not closed)
+
+def contacts(ms,layout):
+    # The small black filler caps render on the same static object as the
+    # continuous collider. Keep all shell and LOD meshes instanced.
+    zones={}
+    for ids,p,closed in joined_rows(layout):
+        name=layout[ids[0]][0].rsplit('_',1)[0]
+        if name not in zones:
+            zones[name]=Mesh('caps_'+name,'None','ss14_blocks')
+            ms.append(zones[name])
+        m=zones[name]
+        a=np.array([layout[i][1:] for i in ids])
+        x=a[:,3:6]
+        y=unit(np.cross(Z,x))
+        z=unit(np.cross(x,y))
+        axis=x*(a[:,6:]-.012)/LEN
+        for end in (-.405,.405):
+            m.box('iron',a[:,:3]+end*axis+.741*z,.133*axis,.089*y,.012*z)
+        wall_strip(m,p,closed)
 
 class Blocks:
     def __init__(self,ms,props,work):
@@ -73,7 +150,7 @@ class Blocks:
         obj=self.protos[idx%2]
         scale=[(length-.012)/LEN,1.,1.]
         ref='/'+ART+key(obj.name)+'.dae'
-        self.props.append(shape(name,ref,p,orient(x),scale,'Collision Mesh',group))
+        self.props.append(shape(name,ref,p,orient(x),scale,'None',group))
         self.layout.append([name,*p,*x,length])
         self.count+=1
     def run(self,name,points,zone='park',pitch=LEN,gap=0.,first=0,fit=True):

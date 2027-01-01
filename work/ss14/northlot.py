@@ -49,12 +49,6 @@ def make(ms,props,work):
         props.append(shape('parking_arch_'+str(i),'/' +ART+'wca/'+ref,a,orient(north.T(t)),[1.,.78,.774],group=CONTROL))
     from landscape import linked
     props.append(shape('lot_light',linked('pole_light_single'),lot(4.15,4.31),orient(-out),[.726,.726,.741],group='ss14_landscape'))
-    # Reuse the installed rally marker with narrow white reflective rings.
-    for i,t in enumerate((243.25,251.93,261.35,270.7)):
-        d=north.edge(t,1)-.27;scale=.95
-        marker(props,north,t,d,scale=scale)
-        p=north.P(t,d)
-        for h in [.483,.766,1.049,1.332]:
-            center=p+.020*scale*xyz(north.T(t),0)
-            m.tube('white_sign',center+h*scale*Z,center+(h+.133)*scale*Z,.046,8)
+    for t in (243.25,251.93,261.35,270.7):
+        marker(props,north,t,north.edge(t,1)-.27)
 

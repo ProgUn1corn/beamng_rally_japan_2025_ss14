@@ -65,6 +65,19 @@ def night_mesh(o,tint):
              instanceColor=[0.,0.,0.,1.],useInstanceRenderData=True)
 
 def emitter(name,p,rgb,power,reach,aim=None,inner=34.,outer=137.,shadow=False):
+    # Keep the exposure change local to the low riverside course. Leave
+    # the overhead road, illuminated arches and luminous lenses alone.
+    if name.startswith(('apron_tower_', 'reflected_', 'stand_', 'forecourt_',
+                        'pier_tower_', 'ground_tower_turn_', 'ground_tower_drum_',
+                        'diffuse_tower_turn_', 'diffuse_tower_drum_', 'bounce_',
+                        'soffit_', 'north_web_', 'terrace')):
+        power *= .65
+    elif name.startswith(('lawn_', 'seat_spill_', 'bank_fill_', 'yahagi_')):
+        power *= .78
+    elif name.startswith(('venue_return_', 'public_fill_', 'diffuse_tower_',
+                          'ground_tower_')) and -140. < p[0] < 100.:
+        # Ease back into the existing field lighting away from the bridge.
+        power *= np.interp(abs(p[1]-210.), [0.,55.,155.], [.67,.75,1.])
     o=dict(name=key('LGT_'+name),__parent='ss14_night',persistentId=uid('LGT_'+name),
            position=row(p),color=row([*rgb,1.]),useColorTemperature='false',
            intensity=power,isEnabled=False,nightLight='1',castShadows=shadow)
