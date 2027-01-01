@@ -123,7 +123,7 @@ local function check()
     local mat=scenetree.findObject(name)
     report('Material '..name..' '..(mat and mat:getClassName() or 'missing'))
   end
-  local level=core_levels.getLevelByName('toyota_city_4k')
+  local level=core_levels.getLevelByName('rally_japan_2025_ss14')
   assert(level and #level.spawnPoints==4, 'Expected start, regroup and both service parks')
   assert(level.spawnPoints[1].objectname=='spawn_default' and level.spawnPoints[2].objectname=='ss14_regroup' and level.spawnPoints[3].objectname=='ss14_service_1' and level.spawnPoints[4].objectname=='ss14_service_2', 'Unexpected spawn order')
   for _,v in ipairs(level.spawnPoints) do
@@ -139,7 +139,7 @@ local function check()
   end
   assert(not scenetree.findObject('gasStations'), 'Unexpected filling stations')
   local qr=require('/lua/ge/extensions/scenario/quickRaceLoader')
-  local q=qr.getQuickraceList({'toyota_city_4k'})
+  local q=qr.getQuickraceList({'rally_japan_2025_ss14'})
   assert(#q==1 and q[1].trackCount==1, 'Quickrace list missing')
   local t=q[1].tracks[1]
   report('Native Time Trial '..q[1].levelName..' : '..t.name..' image '..tostring(t.previews and t.previews[1]))

@@ -110,10 +110,10 @@ if __name__=='__main__':
     meshes=paving.make()
     import civil,earthwork
     h=earthwork.grid[earthwork.sy,earthwork.sx].copy()
-    from package import OUT,z,b,zipfile
-    if OUT.exists():
-        q=zipfile.ZipFile(OUT)
-        h=np.frombuffer(q.read(b+'art/terrains/terrain.ter'),offset=5,dtype='<u2',count=4096**2).reshape(4096,4096)[earthwork.sy,earthwork.sx]*70./65536
+    from install_ss14 import LIVE
+    if LIVE.exists():
+        from props_audit import terrain_heights
+        h=terrain_heights()
     work=SimpleNamespace(h=h)
     civil.west_end(meshes)
     work.surface=contact.Surface(meshes,work)

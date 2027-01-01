@@ -15,7 +15,7 @@ scene['timing_line']='Approximate positions derived from public route plans and 
 scene['official_distance_m']=3050.
 scene['reference_length_m']=data['length']
 scene['race_date']='2025-11-08'
-scene['level_id']='toyota_city_4k'
+scene['level_id']='rally_japan_2025_ss14'
 def group(name,parent=None,hidden=False,render=True):
     g=bpy.data.collections.new(name)
     (parent or scene.collection).children.link(g)

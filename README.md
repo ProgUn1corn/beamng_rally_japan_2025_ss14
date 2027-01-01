@@ -1,6 +1,6 @@
 # Rally Japan 2025 SS14
 
-An unofficial reconstruction of Toyota City SSS on 8 November 2025 for BeamNG.drive. The default start is 17:45:36 JST, as saved in the World Editor. The course and bridge lights switch on automatically at dusk. The bridge reverb works at any time of day. The start and flying finish are estimates. See the [sources](work/ss14/sources.txt).
+An unofficial reconstruction of Toyota City SSS on 8 November 2025 for BeamNG.drive. The default start is 16:00 JST. The course and bridge lights switch on automatically at dusk. The bridge reverb works at any time of day. The start and flying finish are estimates. See the [sources](work/ss14/sources.txt).
 
 Start at **Sky Hall start** in Free Roam or select **SS14  Toyota City SSS** in Time Trials. Drive one counterclockwise lap of the oval. Circle the drums under Toyota Ohashi counterclockwise one and a half times. Return up the embankment and finish in the left lane on the bridge.
 
@@ -16,7 +16,7 @@ The minimap shows the routes from both service parks through regroup to STOP. Ci
 
 ## Local development
 
-Keep the repository in `mods/unpacked/beamng_rallyjapan2025_ss14`. The playable level is in `mods/toyota_city_4k.zip`. The original `levels/` scaffold stays hidden.
+Keep the repository in `mods/unpacked/beamng_rally_japan_2025_ss14`. BeamNG loads `levels/rally_japan_2025_ss14/` directly from this repository. To change the time, edit `startTime` and `time` in `main/MissionGroup/sky_and_sun/items.level.json` under that level. Reload the level to see the change.
 
 Run the following from `work/ss14` with Python 3.12 and [these dependencies](work/ss14/requirements.txt).
 
@@ -25,9 +25,11 @@ python package.py --source
 python install_ss14.py
 ```
 
-The first command builds a candidate under `BeamNG_Userdata/temp/ss14_qa/current/mods`. The second verifies it. Add `--install` to the second command to replace the active ZIP.
+The first command builds, checks and installs the loose files. The second checks the installed level. The builder keeps manual edits when the generated file is unchanged. If both versions changed the same file, resolve the conflict before rebuilding. The builder removes temporary copies after a successful build.
 
-Local inputs include the original 4096 m MapNG city with PLATEAU venues or the installed SS14 ZIP with its matching `original_entries.delta`. Keep the PLATEAU building tiles `52374193`, `52374194`, `52375103` and `52375104` in `work/plateau` and `23211-bldg-188847.dds` in `work/ss14`.
+Double-click `ss14_release.cmd` at the project root or run `python release_ss14.py` from `work/ss14` to package the current level without rebuilding it. The ZIP at `release/beamng_rally_japan_2025_ss14.zip` contains the playable level, `mainLevel.lua` and source credits. Build scripts, Blender files and reference recordings stay in the project. Use only one copy of the map in `mods`.
+
+Keep `work/sources/mapng_city.zip` and `work/sources/last_build.json` in this project. The archive holds the original 4096 m MapNG city with PLATEAU venues. The JSON file lets the builder detect manual edits. Keep the PLATEAU building tiles `52374193`, `52374194`, `52375103` and `52375104` in `work/plateau` and `23211-bldg-188847.dds` in `work/ss14`.
 
 [The Blender file](work/ss14/ss14_quads.blend) contains editable geometry and placeholders for installed game assets. The generator reads the Python definitions. Save Blender edits separately before regenerating the scene.
 

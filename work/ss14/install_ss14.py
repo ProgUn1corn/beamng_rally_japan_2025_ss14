@@ -1,68 +1,122 @@
-"""Verify a build against the live base. Install only with --install."""
-from pathlib import Path
-from zipfile import ZipFile
-import hashlib, json, shutil, sys, os
-from site_data import BaseCity,z,b
+"""Publish loose SS14 files. Run this script alone to check the live level."""
+from pathlib import Path, PurePosixPath
+import hashlib
+import json
+import shutil
+import tempfile
 
-live=Path('../../../../toyota_city_4k.zip').resolve()
-candidate=Path('../../../../../../temp/ss14_qa/current/mods/toyota_city_4k.zip').resolve()
-delta=Path('original_entries.delta').resolve()
+PROJECT = Path(__file__).resolve().parents[2]
+WORK = PROJECT / 'work'
+BASE_ID = 'toyota_city_4k'
+LEVEL = 'rally_japan_2025_ss14'
+LIVE = PROJECT / 'levels' / LEVEL
+SOURCE = WORK / 'sources'
+STATE = SOURCE / 'last_build.json'
 
-def digest(p):
-    with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
-def verify(p):
-    with ZipFile(p) as a:
-        names=a.namelist()
-        assert len(names)==len(set(names))
-        assert all(n=='levels/' or n.startswith(b) and '..' not in Path(n).parts for n in names)
-        assert not any(n.lower().endswith(('.mp4','.mkv','.mp3','.wav','.blend','.avi','.obj','.exe')) for n in names)
-        assert a.testzip() is None
-        cfg=json.loads(a.read(b+'info.json'))
-        assert [s['objectname'] for s in cfg['spawnPoints']]==['spawn_default','ss14_regroup','ss14_service_1','ss14_service_2']
-        assert all(b+s['preview'] in names for s in cfg['spawnPoints'])
-        assert all(s['preview']==s['objectname']+'.jpg' for s in cfg['spawnPoints'])
-        assert not json.loads(a.read(b+'facilities/facilities.facilities.json'))['gasStations']
-        assert not any('/gasStations/' in n or 'eca_gastation_pumps' in n for n in names)
-        trunk,spur=json.loads(a.read(b+'map.json'))['segments']
-        assert set(trunk['nodes'])&set(spur['nodes'])=={spur['nodes'][-1]}
-        assert all(s['oneWay'] and not s['hiddenInNavi'] for s in (trunk,spur))
-        route=json.loads(a.read(b+'quickrace/toyota_ss14.race.json'))
-        assert len(route['pathnodes'])==40 and len(route['segments'])==39
-        print(cfg['title'],len(names),'files',p.stat().st_size,'bytes',flush=True)
 
-def check():
-    assert live.is_file() and live.parent.name=='mods' and candidate!=live
-    before=digest(live)
-    verify(candidate)
-    d=Path('candidate.delta') if z.delta else delta
-    rebuilt=BaseCity(candidate,d)
-    assert rebuilt.delta and z.namelist()==rebuilt.namelist()
-    for n in z.namelist():
-        assert z.read(n)==rebuilt.read(n),n
-    print('Restorable source entries',len(z.namelist()),'including',len(rebuilt.saved),'from delta',flush=True)
-    rebuilt.delta.close()
-    rebuilt.archive.close()
-    z.archive.close()
-    if z.delta:z.delta.close()
-    return before,d
+def verify(folder):
+    if not __debug__:
+        raise RuntimeError('Checking requires Python assertions')
+    def load(name):
+        return json.loads((folder / name).read_bytes())
+    cfg = load('info.json')
+    spawns = cfg['spawnPoints']
+    assert [s['objectname'] for s in spawns] == [
+        'spawn_default', 'ss14_regroup', 'ss14_service_1', 'ss14_service_2']
+    for s in spawns:
+        assert s['preview'] == s['objectname'] + '.jpg'
+        assert (folder / s['preview']).is_file()
+    assert not load('facilities/facilities.facilities.json')['gasStations']
+    assert not (folder / 'gasStations').exists()
+    trunk, spur = load('map.json')['segments']
+    assert set(trunk['nodes']) & set(spur['nodes']) == {spur['nodes'][-1]}
+    assert all(s['oneWay'] and not s['hiddenInNavi'] for s in (trunk, spur))
+    route = load('quickrace/toyota_ss14.race.json')
+    assert len(route['pathnodes']) == 40 and len(route['segments']) == 39
+    sky = folder / 'main/MissionGroup/sky_and_sun/items.level.json'
+    clock, = [o for o in map(json.loads, sky.read_bytes().splitlines()) if o['class'] == 'TimeOfDay']
+    assert 0 <= clock['startTime'] <= 1
+    assert (folder / 'mainLevel.lua').is_file()
+    assert (folder / 'art/terrains/terrain.ter').is_file()
+    print(cfg['title'], folder, 'startTime', clock['startTime'], flush=True)
 
-if __name__=='__main__':
-    if not __debug__:raise RuntimeError('Checking requires Python assertions')
-    old,patch=check()
-    if '--install' in sys.argv:
-        incoming=live.with_suffix('.ss14_incoming')
-        assert not incoming.exists()
-        with incoming.open('xb') as g,candidate.open('rb') as f:
-            shutil.copyfileobj(f,g,length=2**20);g.flush();os.fsync(g.fileno())
-        new=digest(candidate)
-        assert digest(incoming)==new
-        assert digest(live)==old,'Live archive changed during validation'
-        # The original is reconstructable from either city archive and
-        # its matching delta. Update the delta only for a subsequent build.
-        os.replace(incoming,live)
-        if patch!=delta:os.replace(patch,delta)
-        assert digest(live)==new
-        verify(live)
-        print('Installed',live,flush=True)
-    else:
-        print('Validation only')
+
+def files(folder):
+    return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in folder.rglob('*') if p.is_file()}
+
+
+def keep_edits(previous, current, generated):
+    # A direct edit wins if the generator still emits the previous version.
+    # Never silently choose between two different edits to the same file.
+    for name in previous.keys() | current.keys():
+        if current.get(name) in (previous.get(name), generated.get(name)):
+            continue
+        if previous.get(name) != generated.get(name):
+            raise RuntimeError('Both the level and generator changed ' + name)
+        yield name
+
+
+def publish(entries):
+    if any((PROJECT.parent.parent / (name + '.zip')).exists() for name in (BASE_ID, LEVEL, 'beamng_' + LEVEL)):
+        raise RuntimeError('Move the old level ZIP outside mods before rebuilding.')
+    if LIVE.exists() and not STATE.exists():
+        raise RuntimeError('Cannot identify manual edits without ' + str(STATE))
+    # Stage outside levels. Keep the previous version only until the swap succeeds.
+    temp = WORK / 'cache'
+    temp.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=temp, prefix='build_') as tmp:
+        stage = Path(tmp) / 'new'
+        generated = {}
+        for name, data in entries:
+            rel = PurePosixPath(name).relative_to('levels/' + LEVEL)
+            if '..' in rel.parts or ':' in name or '\\' in name:
+                raise ValueError(name)
+            if rel.suffix.lower() in ('.mp4', '.mkv', '.mp3', '.wav', '.blend', '.avi', '.obj', '.exe'):
+                raise ValueError(name)
+            if '/gasStations/' in name or 'eca_gastation_pumps' in name:
+                raise ValueError(name)
+            target = stage / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as f:
+                f.write(data)
+            generated[rel.as_posix()] = hashlib.sha256(data).hexdigest()
+        if LIVE.exists():
+            current = files(LIVE)
+            previous = json.loads(STATE.read_bytes())
+            edits = list(keep_edits(previous, current, generated))
+            for name in edits:
+                target = stage / name
+                if name in current:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(LIVE / name, target)
+                else:
+                    target.unlink()
+            print('Preserved local edits:', len(edits), flush=True)
+            if previous == generated:
+                verify(LIVE)
+                print('Generated files unchanged.')
+                return
+        verify(stage)
+        manifest = Path(tmp) / 'last_build.json'
+        manifest.write_text(json.dumps(generated, sort_keys=True), encoding='utf8')
+        LIVE.parent.mkdir(exist_ok=True)
+        old = Path(tmp) / 'old'
+        if LIVE.exists():
+            if files(LIVE) != current:
+                raise RuntimeError('Level changed during build. Run again.')
+            LIVE.rename(old)
+        try:
+            stage.rename(LIVE)
+            manifest.replace(STATE)
+        except Exception:
+            if not stage.exists():
+                LIVE.rename(stage)
+            if old.exists():
+                old.rename(LIVE)
+            raise
+        print('Installed', len(generated), 'files in', LIVE, flush=True)
+
+
+if __name__ == '__main__':
+    verify(LIVE)

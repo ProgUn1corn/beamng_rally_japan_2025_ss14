@@ -6,7 +6,8 @@ from pathlib import Path
 from collections import defaultdict
 from math import pi
 import uuid, json
-ART='levels/toyota_city_4k/art/shapes/ss14/'
+from install_ss14 import LEVEL
+ART=f'levels/{LEVEL}/art/shapes/ss14/'
 NS=uuid.UUID('6d74d8d3-6636-4f52-a6ae-f279bbc53951')
 def uid(s):return str(uuid.uuid5(NS,'ss14/'+s))
 def key(s):return 'rj25_'+s

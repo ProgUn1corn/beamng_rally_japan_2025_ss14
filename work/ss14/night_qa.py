@@ -1,6 +1,6 @@
-"""Off-line BeamNG scene checks. Nothing in this file goes into the map ZIP."""
+"""Off-line BeamNG scene checks. Nothing in this file goes into the playable level."""
 from pathlib import Path
-from zipfile import ZipFile
+from install_ss14 import LIVE
 from surfaces import *
 from stations import camera
 from ohashi import on
@@ -8,19 +8,17 @@ import json,shutil,sys
 q=Path('../../../../../../temp/ss14_qa/current')
 def data():
     beams=[];heads=[];zones=[]
-    with ZipFile(q/'mods/toyota_city_4k.zip') as z:
-        for n in z.namelist():
-            if '/ss14_' not in n or not n.endswith('items.level.json'):continue
-            for line in z.read(n).splitlines():
-                o=json.loads(line)
-                if o.get('nightLight')=='1':beams.append(o['name'])
-                if o.get('nightEmissive')=='1':heads.append(o['name'])
-                if o['class']=='SFXSpace':
-                    if 'ohashi' in o['name']:
-                        p=[roundabout.P(40.),roundabout.P(73.),turn.P(46.),turn.P(68.),roundabout.P(0.),north.P(15.),ramp.P(8.),bridge.P(25.),bridge.P(75.),bridge.P(120.)]
-                        p += [np.r_[br(u,v),11.8] for u,v in [(-69.,-31.),(-64.,-39.),(-20.,-33.),(12.,-32.),(-4.,53.),(12.,61.),(-66.,-48.),(8.,71.)]]
-                    else:p=[main.P(615.),main.P(620.),main.P(625.),main.P(590.),main.P(647.),np.array([-140.,-177.,17.3])]
-                    zones.append(dict(name=o['name'],preset=o['soundAmbience'],samples=[(v+[0.,0.,1.36]).tolist() for v in p]))
+    for items_file in sorted(LIVE.glob('main/MissionGroup/ss14_*/items.level.json')):
+        for line in items_file.read_bytes().splitlines():
+            o=json.loads(line)
+            if o.get('nightLight')=='1':beams.append(o['name'])
+            if o.get('nightEmissive')=='1':heads.append(o['name'])
+            if o['class']=='SFXSpace':
+                if 'ohashi' in o['name']:
+                    p=[roundabout.P(40.),roundabout.P(73.),turn.P(46.),turn.P(68.),roundabout.P(0.),north.P(15.),ramp.P(8.),bridge.P(25.),bridge.P(75.),bridge.P(120.)]
+                    p += [np.r_[br(u,v),11.8] for u,v in [(-69.,-31.),(-64.,-39.),(-20.,-33.),(12.,-32.),(-4.,53.),(12.,61.),(-66.,-48.),(8.,71.)]]
+                else:p=[main.P(615.),main.P(620.),main.P(625.),main.P(590.),main.P(647.),np.array([-140.,-177.,17.3])]
+                zones.append(dict(name=o['name'],preset=o['soundAmbience'],samples=[(v+[0.,0.,1.36]).tolist() for v in p]))
     assert len(zones)==2 and len(beams)>80 and len(heads)>=55
     return dict(heads=heads,beams=beams,zones=zones)
 def frames(small=False):

@@ -1,7 +1,5 @@
-"""Build only a single candidate in the isolated BeamNG test folder.
-Work files stay outside the game package. The delta holds replaced source
-entries only, so repeating a build never depends on keeping a second level.
-"""
+"""Build the playable SS14 level as loose files in this unpacked mod."""
+from install_ss14 import publish
 from site_data import *
 import os, sys, json, collections, time
 from pathlib import Path
@@ -9,8 +7,6 @@ import paving, earthwork, palette, city_bounds
 from surfaces import *
 from fabric import *
 from scipy.spatial import cKDTree
-QA=Path('../../../../../../temp/ss14_qa/current')
-OUT=QA/'mods'/'toyota_city_4k.zip'
 P=b+'main/MissionGroup/'
 ROOT=P+'items.level.json'
 DROP=P+'PlayerDropPoints/items.level.json'
@@ -30,19 +26,25 @@ def spawns():
         spawn(pregrid,8.,0.,'ss14_regroup','SS14  Sky Hall regroup'),
         spawn(link,0.,0.,'ss14_service_1','SS14  Service Park 1'),
         spawn(customer,0.,0.,'ss14_service_2','SS14  Service Park 2')]
-def add_start_control(script,posts):
+def add_start_control(script,devices):
     assert 'function M.onUpdate(dtReal)' in script and 'function M.onVehicleSpawned' not in script
     pos=main.P(start,start_lane)
     axis=xyz(main.T(start),0.)
     def lua(v):return ', '.join(f'{x:.9f}' for x in v)
     code=Path('start_control.lua').read_text(encoding='utf8')
     code=f'local ss14Mark, ss14Axis = vec3({lua(pos)}), vec3({lua(axis)})\n'+code
-    sites=[[o['name'],*o['position'],*o['rotationMatrix'][:2]] for o in posts]
-    assert len(sites)==len({s[0] for s in sites})==33
-    rows=',\n'.join('  {"'+name+'", '+lua(v)+'}' for name,*v in sites)
-    code+='\nlocal ss14Posts = {\n'+rows+'\n}\n'+Path('anticut.lua').read_text(encoding='utf8')
+    assert len({o['name'] for o in devices})==len(devices)
+    assert collections.Counter(o['physicsProp'] for o in devices)=={'anticut':33,'cones':77}
+    rows=[]
+    for o in devices:
+        pose=lua([*o['position'],*o['rotationMatrix'][:2]])
+        model=o['physicsProp']
+        config=o['shapeName'].lstrip('/')
+        assert config.startswith('vehicles/'+model+'/')
+        rows.append(f'  {{"{o["name"]}", {pose}, "{model}", "{config}"}}')
+    code+='\nlocal ss14Devices = {\n'+',\n'.join(rows)+'\n}\n'+Path('course_props.lua').read_text(encoding='utf8')
     update='function M.onUpdate(dtReal)'
-    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end\n  if postIndex <= #ss14Posts then placeCoursePost() end')
+    return script.replace(update,code+'\n'+update+'\n  if pending or spawned then positionStartCar() end\n  if deviceIndex <= #ss14Devices then placeCourseProp() end')
 
 def cut_source(work):
     # Geometry near either bridge level and in the paved courts must be clear.
@@ -248,6 +250,21 @@ def cut_source(work):
     removed.update(deleted-kept)
     print('replaced',dict(stats),'removed dedicated entries',len(removed),flush=True)
     return changed,removed
+# The unpacked mod adds a long Windows path ahead of each resource.
+# Shorten MapNG's nested aliases. Leave the stock targets in .link files intact.
+STOCK_PATHS={
+    b+f'map_assets/official_assets/{level}_assets/levels/{level}/art/':b+f'art/stock/{short}/'
+    for level,short in [('east_coast_usa','eca'),('west_coast_usa','wca'),('italy','it'),
+                        ('driver_training','dt'),('hirochi_raceway','hr'),('johnson_valley','jv')]
+}
+def unpacked_entry(name,data):
+    for old,new in STOCK_PATHS.items():
+        if name.startswith(old):
+            name=new+name[len(old):]
+        if name.endswith('.json') and b'official_assets/' in data:
+            data=data.replace(old.encode(),new.encode())
+    return name,data
+
 def export(meshes,props,work,source=False):
     changed,removed=cut_source(work)
     import cables
@@ -266,8 +283,8 @@ function M.onClientStartMission()
     script=script.replace('function M.onClientEndMission()',"""function M.onClientEndMission()
   if ss14OwnClock and gameplay_rallyStartClock then extensions.unload('gameplay_rallyStartClock') end
   ss14OwnClock = false""")
-    posts=[o for o in props if o.get('physicsProp')=='anticut']
-    changed[b+'mainLevel.lua']=add_start_control(script,posts).encode()
+    devices=[o for o in props if o.get('physicsProp')]
+    changed[b+'mainLevel.lua']=add_start_control(script,devices).encode()
     groups=collections.defaultdict(list)
     mats=palette.palette()
     names=set()
@@ -296,7 +313,7 @@ function M.onClientStartMission()
             offsets=(0,0)
             for m in meshes:
                 if len(m) and getattr(m,'instanced',False):offsets=m.obj(f,offsets)
-        Path('ss14_instances.json').write_bytes(serialize(props))
+        Path('ss14_instances.json').write_bytes(unpacked_entry('ss14_instances.json',serialize(props))[1])
         with open('ss14_collision.obj','w',encoding='utf8') as f:
             offsets=(0,0)
             for m in meshes:
@@ -322,14 +339,14 @@ function M.onClientStartMission()
         changed[P+n+'/items.level.json']=lines(objs)
     changed[ROOT]=lines(root)
     changed[ART+'main.materials.json']=serialize(mats)
-    # F11 save, 8 November 2025 local time. Version 2 prevents the legacy
-    # clock conversion. The engine starts at startTime, not the preview time.
+    # Local civil time on 8 November 2025. BeamNG counts days from noon.
+    start_time=(16-12)/24
     sky=P+'sky_and_sun/items.level.json'
     group=items(sky)
     for obj in group:
         if obj['class']=='TimeOfDay':
             obj.update(version=2,year=2025,month=11,day=8,utcOffset='9',play=False,
-                       startTime=.24,time=.490277767)
+                       startTime=start_time,time=start_time)
         elif obj['class']=='ScatterSky':
             obj.update(nightColor=[0.,0.,0.,1.],nightFogColor=[0.,0.,0.,1.])
             obj.pop('moonBrightnessEV',None)
@@ -358,29 +375,14 @@ function M.onClientStartMission()
                 x['preview']=file.name;changed[b+file.name]=file.read_bytes()
         changed[b+'info.json']=serialize(info)
     assert not (set(changed)&removed)
-    candidate=OUT.with_suffix('.partial')
-    OUT.parent.mkdir(parents=True,exist_ok=True)
-    with zipfile.ZipFile(candidate,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=3) as out:
+    def entries():
         for nm in z.namelist():
-            if nm in changed or nm in removed:continue
-            out.writestr(nm,z.read(nm))
-        for nm,data in sorted(changed.items()):out.writestr(nm,data)
-    with zipfile.ZipFile(candidate) as check:
-        assert len(check.namelist())==len(set(check.namelist()))
-        assert check.testzip() is None
-    import shutil
-    shutil.copyfile(candidate,OUT)
-    if source:
-        delta='candidate.delta' if z.delta else 'original_entries.delta'
-        with zipfile.ZipFile(delta,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=4) as save:
-            for nm in sorted((set(changed)|removed)&set(z.namelist())):
-                save.writestr(nm,z.read(nm))
-            save.writestr('_new_entries.json',serialize(sorted(set(changed)-set(z.namelist()))))
-            save.writestr('_base_order.json',serialize(z.namelist()))
-        rebuilt=BaseCity(OUT,delta)
-        assert rebuilt.namelist()==z.namelist()
-        for k in rebuilt.saved:assert rebuilt.read(k)==z.read(k),k
-    print('candidate',round(OUT.stat().st_size/1e6,2),'MB',flush=True)
+            if not nm.endswith('/') and nm not in changed and nm not in removed:
+                yield unpacked_entry(nm,z.read(nm))
+        for nm,data in sorted(changed.items()):
+            yield unpacked_entry(nm,data)
+    publish(entries())
+
 def build(source=False):
     m=paving.make()
     work=earthwork.groundworks(m)

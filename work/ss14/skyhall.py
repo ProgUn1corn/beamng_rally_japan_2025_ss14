@@ -30,18 +30,58 @@ def new_road(ms,n):
     m=Mesh('road_'+n,'Visible Mesh','ss14_surface')
     ms.append(m)
     return m
+def island(m,mapping,frame):
+    # A single road mesh carries the tyre from the asphalt across the
+    # rounded concrete lip to the grass. Never put a wall below the lip.
+    def rim(q):
+        return np.concatenate((
+            q[:-1,0],q[-1,:-1],q[:0:-1,-1],q[0,:0:-1],q[:1,0]))
+    def strip(mat,rows):
+        p=np.stack(rows,axis=1)
+        # Counterclockwise around the island, then in towards the centre.
+        m.grid(mat,p,mapping(p))
+    # Use the perimeter of the grass grid for every ring. This keeps
+    # material boundaries welded, including the closing seam.
+    x=np.linspace(-1.,1.,len(frame))
+    u=x[:,None]*np.sqrt(1-x[None,:]**2/2)
+    v=x[None,:]*np.sqrt(1-x[:,None]**2/2)
+    a,b=rim(u),rim(v)
+    profile=[(0.,0.),(.055,.011),(.177,.079),(.242,.099),(.34,.099)]
+    bands=[]
+    for d,h in profile:
+        bands.append(lot(10.57+(6.58-d)*a,36.34+(4.44-d)*b)+h*Z)
+    strip('apron',[rim(frame),bands[0]])
+    strip('concrete',bands)
+    grass=lot(10.57+6.24*u,36.34+4.10*v)
+    grass[...,2]+=.099+.311*(1.-u*u-v*v)
+    assert np.allclose(rim(grass),bands[-1],rtol=0.,atol=1.e-10)
+    m.grid('rivergrass',grass,mapping(grass))
+
 def cutlot(ms,mapping):
     # Cut the central strip out of the main avenue at the two car-park mouths.
     # The pedestrian islands are separate from the driveable surface.
     m=new_road(ms,'sky_west')
     a=knots([-77.7,-60.6,-48.5,-39.3,-27.8,-9.5,-4.5,4.5,8.2,24.22],4.15)
     c=knots([-39.45,-34.,-6.3,4.3,14.95,22.29,24.,33.71,35.4,42.4,49.2],4.04)
+    # Refine existing grid intervals around the warm-up island without
+    # moving the driveway or the school street tie-in.
+    def refine(axis,start,counts):
+        extra=[np.linspace(axis[i],axis[i+1],count+1)[1:-1]
+               for i,count in enumerate(counts,start)]
+        return np.sort(np.concatenate([axis,*extra]))
+    ix=np.searchsorted(a,1.5-1.e-6)
+    iy=np.searchsorted(c,30.)
+    a=refine(a,ix,[1,4,4,4,3])
+    c=refine(c,iy,[4,2,5,5])
     x=(a[:-1]+a[1:])*.5
     y=(c[:-1]+c[1:])*.5
     X=x[:,None];Y=y[None,:]
     mask=((X<-9.5)&(Y<35.4))|((X>-48.5)&(X<-39.3))|(abs(X)<4.5)|((X<-4.5)&(Y>=42.4))|((X>=-9.5)&(X<-4.5)&(((Y>-6.3)&(Y<4.3))|((Y>14.95)&(Y<22.29))))|((X>4.5)&((Y>=24.)|((X<8.2)&(Y>=22.29))))
     # The outer service lane ends at the southern end of the trigger aisle.
     pts=lot(a[:,None],c[None,:])
+    assert mask[ix:ix+16,iy:iy+16].all()
+    mask[ix:ix+16,iy:iy+16]=False
+    island(m,mapping,pts[ix:ix+17,iy:iy+17])
     ii,jj=np.where(mask)
     origin=ii*len(c)+jj
     f=origin[:,None]+np.array([0,len(c),len(c)+1,1])
@@ -124,7 +164,7 @@ def arrival():
 pregrid=arrival()
 
 def dressing(ms,props,work):
-    from furnish import place,marker,cone,CONTROL,ground
+    from furnish import place,marker,cone,course_cone,CONTROL,ground
     from landscape import linked
     from paving import mapping
     top=work.surface
@@ -192,23 +232,6 @@ def dressing(ms,props,work):
             limits=sorted([0.,np.sign(s)*w])
             stepped_walk(kerb,p,xyz(NW,0),int(np.sign(s)),w,-.19,.118,.18)
             kerb.col.sweep('concrete',p,xyz(NW,0),Z,slab(*limits,-.19,.135),caps=True)
-    # Central tyre-warming island in front of the auxiliary gym. Rounded
-    # kerb edge, low verge and planted interior.
-    theta=np.linspace(0,2*np.pi,41)
-    c=loc(10.57,36.34)
-    rim=6.58*np.cos(theta)[:,None]*E+4.44*np.sin(theta)[:,None]*N
-    p=c+rim
-    n=unit(4.44*np.cos(theta)[:,None]*E+6.58*np.sin(theta)[:,None]*N)
-    root=xyz(p,top(p))
-    kerb.sweep('concrete',root,xyz(n,0),Z,slab(-.25,.0,-.085,.152),caps=False)
-    kerb.col.sweep('concrete',root,xyz(n,0),Z,slab(-.25,.0,-.085,.15),caps=False)
-    # Quad disc with a square-to-disc map to avoid a pole in the middle.
-    x=np.linspace(-1.,1.,11)
-    u=x[:,None]*np.sqrt(1-x[None,:]**2/2);v=x[None,:]*np.sqrt(1-x[:,None]**2/2)
-    g=c+6.46*u[...,None]*E+4.32*v[...,None]*N
-    patch=xyz(g,top(g)+.13+.28*(1.-u*u-v*v))
-    kerb.grid('rivergrass',patch,mapping(patch))
-    kerb.col.grid('rivergrass',patch,mapping(patch))
     shrub=linked('cypress_hedge_3m')
     for i in [-1.,1.]:
         for j in [-1.,1.]:
@@ -228,7 +251,7 @@ def dressing(ms,props,work):
     for x,y in [(x,y) for x in (-47.65,-40.17) for y in np.arange(-24,32.,7.2)]+[(x,-35.35) for x in (-41.,-35.,-29.,-23.)]+[(-17.14,y) for y in (-25.,-19.,-13.,-7.)]+[(-23.91,y) for y in (-24.,-18.,-12.,-6.,.0)]+[(-22.,2.27),(-16.8,2.62),(-7.5,-4.23),(-5.,-4.18)]+[(0.,y) for y in np.arange(5.,23.,4.15)]:
         p=lot(x,y)
         p[2]=top(p)
-        cone(props,p,E,sc=.99)
+        course_cone(props,p,E)
     for x in [-10.37,-11.4]:
         for d in np.linspace(-3.,3.,5):cone(props,entry(x,d),EW)
     # Close the parking aisle ahead of the clock. Keep its paving continuous.

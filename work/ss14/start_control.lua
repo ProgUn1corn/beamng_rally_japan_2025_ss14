@@ -23,7 +23,8 @@ end
 
 function M.onVehicleSpawned(id)
   local obj = be:getObjectByID(id)
-  if obj and obj:getJBeamFilename() == 'anticut' then return end
+  local model = obj and obj:getJBeamFilename()
+  if model == 'anticut' or model == 'cones' then return end
   -- BeamNG writes the final orientation after this hook. The first
   -- update still reads the old transform when replacing a vehicle.
   spawned = id

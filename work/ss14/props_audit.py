@@ -1,6 +1,6 @@
 from surfaces import *
-import landscape as ls,paving,earthwork,contact,zipfile
-from package import OUT,b
+import landscape as ls,paving,earthwork,contact
+from install_ss14 import LIVE
 import numpy as np
 from types import SimpleNamespace
 def check(props):
@@ -20,16 +20,17 @@ def check(props):
     for k in d.argsort():
         if d[k]<4.25:print(round(d[k],2),round(s[i[k]],1),props[k]['name'],p[k].round(2))
     print('min',round(d.min(),2))
-def load():
-    ms=paving.make()
-    q=zipfile.ZipFile(OUT)
+def terrain_heights():
     from city_bounds import W,S,SIZE
-    raw=q.read(b+'art/terrains/terrain.ter')
+    raw=(LIVE/'art/terrains/terrain.ter').read_bytes()
     size=int.from_bytes(raw[1:5],'little')
     assert size in (4096,SIZE)
     w,s=(W,S) if size==SIZE else (-2048,-2048)
     h=np.frombuffer(raw,offset=5,dtype='<u2',count=size**2).reshape(size,size)
-    h=h[earthwork.ymin-s:earthwork.ymax-s,earthwork.xmin-w:earthwork.xmax-w]*70./65536
+    return h[earthwork.ymin-s:earthwork.ymax-s,earthwork.xmin-w:earthwork.xmax-w]*70./65536
+def load():
+    ms=paving.make()
+    h=terrain_heights()
     work=SimpleNamespace(h=h,d=np.full_like(h,20.))
     work.surface=contact.Surface(ms,work)
     return ms,work

@@ -1,5 +1,7 @@
 # Keep the recordings and the generated city local.
 /ref/
+/release/
+/levels/rally_japan_2025_ss14/
 /work/*
 !/work/ss14/
 /work/ss14/*

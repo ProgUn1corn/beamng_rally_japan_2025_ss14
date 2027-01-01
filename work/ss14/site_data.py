@@ -1,31 +1,21 @@
 import zipfile,os,json,collections,pathlib
 from pathlib import Path
-b='levels/toyota_city_4k/'
+from install_ss14 import SOURCE,LEVEL,BASE_ID
+b=f'levels/{LEVEL}/'
 class BaseCity:
-    """Expose the original city after the single installed ZIP is replaced.
-    The delta stores only entries superseded or removed by the course.
-    """
-    def __init__(self,main,delta='original_entries.delta'):
-        self.archive=zipfile.ZipFile(main)
-        self.delta=None
-        self.names=self.archive.namelist()
-        if b+'art/shapes/ss14/rj25_road_shirahama_0.dae' not in self.names:return
-        self.delta=zipfile.ZipFile(delta)
-        self.saved=set(self.delta.namelist())-{'_new_entries.json','_base_order.json'}
-        new=set(json.loads(self.delta.read('_new_entries.json')))
-        if new-set(self.names):
-            raise ValueError('The installed map and replacement delta do not match')
-        keep=[n for n in self.names if n not in new]
-        self.names=keep+sorted(self.saved-set(keep))
-        if '_base_order.json' in self.delta.namelist():
-            order=json.loads(self.delta.read('_base_order.json'))
-            assert set(order)==set(self.names)
-            self.names=order
-    def namelist(self):return self.names
+    """Read the original city from the local source archive without mounting a level."""
+    def __init__(self):
+        self.archive=zipfile.ZipFile(SOURCE/'mapng_city.zip')
+    def namelist(self):
+        return [b+n for n in self.archive.namelist()]
     def read(self,n):
-        if self.delta and n in self.saved:return self.delta.read(n)
-        return self.archive.read(n)
-z=BaseCity('../../../../toyota_city_4k.zip')
+        if not n.startswith(b):
+            raise KeyError(n)
+        data=self.archive.read(n[len(b):])
+        if n.endswith(('.json','.md','.lua','.link')):
+            data=data.replace(BASE_ID.encode(),LEVEL.encode())
+        return data
+z=BaseCity()
 game=Path('../../../../../../../BeamNG.drive')
 scene=b+'main/MissionGroup/level_objects/items.level.json'
 fields=[json.loads(a) for a in z.read(scene).splitlines() if a.strip()]

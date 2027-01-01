@@ -60,23 +60,21 @@ def shots():
       solve('fit_phone',850,478,[[475,248],[449,248],[500,248],[499,166],[554,166],[0,0],[0,0],[403,136]],[-64.,177.,13.67,-.163,-.013,15.5],[2,1,1,1,1,0,0,.9])]
 def setup():
     import shutil
-    from zipfile import ZipFile
+    from install_ss14 import LIVE
     q=Path('../../../../../../temp/ss14_qa/current')
     lights=[]
     cfg=shots()
-    with ZipFile(q/'mods/toyota_city_4k.zip') as z:
-        for name in z.namelist():
-            if 'ss14_' not in name or not name.endswith('items.level.json'):continue
-            for line in z.read(name).splitlines():
-                row=json.loads(line)
-                if Path(row.get('shapeName','')).stem not in ('pole_light_single','floodlight_portable','rj25_ohashi_swan_necks','rj25_park_lanterns'):continue
-                oid=row['name']
-                lights.append([oid,*row['position']])
-                if oid in ('rj25_ohashi_swan_necks','rj25_park_lanterns'):continue
-                x,y,z0=row['position']
-                tx,ty=row['rotationMatrix'][:2]
-                vx,vy=tx*5.-2.6*ty,ty*5.+2.6*tx
-                cfg.append(['pole_'+oid[5:],x+vx,y+vy,z0+1.4,x,y,z0+1.33,67.,1])
+    for items_file in sorted(LIVE.glob('main/MissionGroup/ss14_*/items.level.json')):
+        for line in items_file.read_bytes().splitlines():
+            row=json.loads(line)
+            if Path(row.get('shapeName','')).stem not in ('pole_light_single','floodlight_portable','rj25_ohashi_swan_necks','rj25_park_lanterns'):continue
+            oid=row['name']
+            lights.append([oid,*row['position']])
+            if oid in ('rj25_ohashi_swan_necks','rj25_park_lanterns'):continue
+            x,y,z0=row['position']
+            tx,ty=row['rotationMatrix'][:2]
+            vx,vy=tx*5.-2.6*ty,ty*5.+2.6*tx
+            cfg.append(['pole_'+oid[5:],x+vx,y+vy,z0+1.4,x,y,z0+1.33,67.,1])
     assert len(lights)==55 and any(item[0].endswith('swan_necks') for item in lights)
     cfg+=[
      ['field_line',-70.71,186.,13.7,-71.,214.55,12.93,17.65,3],

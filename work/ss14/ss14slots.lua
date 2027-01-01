@@ -12,7 +12,7 @@ local function setup(o)
   local list=grid.getLevels()
   local level
   for _,entry in ipairs(list) do
-    if entry.levelName=='toyota_city_4k' then assert(not level) level=entry end
+    if entry.levelName=='rally_japan_2025_ss14' then assert(not level) level=entry end
   end
   assert(level and #grid.getMiddleItems(level)==1,'Missing in menu level list')
   local track=level.tracks[1]
@@ -43,7 +43,7 @@ local function setup(o)
     assert(n and n.rot and n.pos:distance(vec3(p.pos))<.002 and n.rot:dot(vec3(p.normal))>.999)
   end
   report('Menu conversion matches all '..#sc.lapConfig..' checkpoints with normals')
-  for _,sp in ipairs(core_levels.getLevelByName('toyota_city_4k').spawnPoints) do
+  for _,sp in ipairs(core_levels.getLevelByName('rally_japan_2025_ss14').spawnPoints) do
     local sphere=scenetree.findObject(sp.objectname)
     local rot=quat(sphere:getRotation())
     enqueue(sp.objectname,sphere:getPosition(),rot,(quat(0,0,1,0)*rot)*vec3(0,1,0))

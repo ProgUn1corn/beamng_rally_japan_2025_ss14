@@ -5,9 +5,9 @@ local runs,limit
 local function report(s) log('I','ss14qa',tostring(s)) end
 local race, lastGate, stamps
 local function beginRace(o)
-  local filename = '/levels/toyota_city_4k/quickrace/toyota_ss14.race.json'
+  local filename = '/levels/rally_japan_2025_ss14/quickrace/toyota_ss14.race.json'
   local qr = require('/lua/ge/extensions/scenario/quickRaceLoader')
-  local tracks = qr.getTracks({filename},'toyota_city_4k','toyota_city_4k')
+  local tracks = qr.getTracks({filename},'rally_japan_2025_ss14','rally_japan_2025_ss14')
   assert(#tracks==1 and tracks[1].raceFile and not tracks[1].closed and tracks[1].lapCount==1)
   report('Time Trial '..tracks[1].name..'  '..tracks[1].raceFile)
   race=require('/lua/ge/extensions/gameplay/race/race')()
