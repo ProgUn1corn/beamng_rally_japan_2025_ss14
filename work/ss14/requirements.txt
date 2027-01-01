@@ -1,0 +1,12 @@
+# Local development environment, Python 3.12
+numpy==2.6.0
+scipy==1.18.1
+Pillow==13.0.0
+shapely==2.2.0
+opencv-python-headless==5.1.0.95
+lxml==6.2.1
+mapbox-earcut==2.1.0
+
+# Optional offline replay and comparison tests
+imageio-ffmpeg==0.8.2
+playwright==1.66.1

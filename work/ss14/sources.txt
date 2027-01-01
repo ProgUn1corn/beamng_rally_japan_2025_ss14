@@ -1,0 +1,48 @@
+Rally Japan 2025 SS14   Toyota City SSS
+Unofficial reconstruction of 8 November 2025 by ProgUn1corn.
+The start and flying finish are estimated from landmarks.
+
+Base city by MapNG. Street and surroundings data © OpenStreetMap contributors, ODbL.
+https://www.openstreetmap.org/copyright
+Base terrain by MapNG and Mapterhorn.
+出典 国土地理院「地理院タイル」全国最新写真（シームレス）及び標高タイル（DEM1A、DEM5A）
+https://maps.gsi.go.jp/  https://maps.gsi.go.jp/development/ichiran.html
+The street alignment, asphalt and vertical profiles were modelled with these references.
+Toyota City municipal base map, sheet 256. Shirahama Park embankment junction.
+https://www.city.toyota.aichi.jp/_res/projects/default_project/_page_/001/007/601/r0403/256.pdf
+Rally Japan 2025 spectator map, Shirahama Park, page 2.
+https://wwww.rally-japan.jp/rj1ja/wp-content/uploads/2025/10/%E8%A6%B3%E6%88%A6%E3%83%AB%E3%83%BC%E3%83%AB-2.pdf#page=2
+
+出典 国土交通省「3D都市モデル（Project PLATEAU）豊田市（2023年度）」
+https://www.geospatial.jp/ckan/dataset/plateau-23211-toyota-shi-2023
+Modified CityGML tiles 52374193, 52374194, 52375103 and 52375104.
+The Sky Hall annex uses LOD2 surfaces from building 23211-bldg-188847.
+The hall and stadium use new cladding, glazing and roofing. Houses on both
+banks use PLATEAU roof outlines and heights. Architectural details, the Kamo
+River bridge and field boundaries are approximate.
+
+Toyota Stadium service areas 1, 2 and 3
+Rally Japan 2025 Toyota Stadium exhibitor map, page 4.
+https://wwww.rally-japan.jp/rj1ja/wp-content/uploads/2025/07/豊田スタジアム出展案内2025.pdf#page=4
+https://rally-japan.jp/en/news/topics/official-events-and-entertainment-plans/
+The service bays and the lawn stage follow visitor photos. Team order,
+individual tent and container positions, lighting and pedestrian lanes are estimates.
+https://wwww.rally-japan.jp/rj2ja/wp-content/uploads/2025/08/RJ2025_Team-Service-Layout-Drawing.pdf
+
+Road layout and controls
+Rally Japan 2025 Executive Committee. Local road restriction map, page 2.
+https://ikkujichiku-toyota.net/wp-content/uploads/2025/07/%E3%83%A9%E3%83%AA%E3%83%BC.pdf#page=2
+https://rally-japan.jp/en/area/toyota-city-ss14-shirahama-park
+https://www.city.toyota.aichi.jp/sportsbunka/rally/1054881/1054888/1074036.html
+The timing beam is 0.50 m ahead of the line. See FIA WRC Sporting Regulations
+2025, article 48.2.2. The flag boards share the estimated start line.
+https://api.fia.com/sites/default/files/wrcsr_2025_january_15_2025_blue_v1_0.pdf#page=54
+Photographic reference for the Sky Hall start
+https://minkara.carview.co.jp/userid/563049/blog/48756433/
+Toyota Ohashi. Ishikawa, Yoshida, Kitoh and Chiba. Manufacture and Construction of the Toyota-Ohashi Bridge.
+https://www.miyaji-eng.co.jp/technology/newsletter/media/12/no12-p064-072.pdf
+The Free Roam routes to Sky Hall (Park 1, 1.45 km and Park 2, 1.10 km) follow streets visible in GSI imagery and the MapNG base. The Toyota City map identifies Kuzumi Bridge. The signs and roadside scenery are approximate. This is not a verified roadbook itinerary.
+https://www.city.toyota.aichi.jp/_res/projects/default_project/_page_/001/029/523/r0602/01.pdf#page=7
+Native object paths require an installed copy of BeamNG.drive.
+The eight race videos, two Astral recordings, telemetry, replay and spectator photos are local references. The map contains no recordings.
+Night switching and bridge sound presets follow the installed West Coast, USA level.

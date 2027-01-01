@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SS14　丰田市　车载与地图对照</title>
+<style>
+:root{--paper:#f3f3ed;--ink:#132625;--muted:#526562;--line:#c6cfca;--red:#cc3f1f;--v:#fff;--plain:#eaede7;--mono:Consolas,'Cascadia Mono',monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif}
+main{width:min(1910px,100%);margin:auto;padding:16px clamp(16px,2.3vw,44px) 20px}button,select,input{font:inherit}button,select{color:inherit;cursor:pointer;border:1px solid #b5c2bd;border-radius:5px;background:#fbfbf8;padding:7px 12px;line-height:1.35}button:hover:not(:disabled):not([aria-pressed=true]),select:hover{background:white;border-color:#46625c}
+button:disabled{opacity:.37;cursor:default}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #f38546;outline-offset:1px}
+b,button{font-weight:630}header,.flex,.buttons,.caption,.trans,.legend,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:13px;border-bottom:2px solid var(--ink);gap:16px}h1{font-size:clamp(22px,2vw,32px);letter-spacing:-.03em;line-height:1.08;margin:0}header h1 span{font-size:.66em;margin-left:15px;font-weight:480}
+.brand{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:white;font:bold italic 23px/1 Arial;padding:9px 14px;transform:skewX(-8deg)}
+.small,.sub,footer{font-size:12px;color:var(--muted)}.digits,.place,.tag,.kicker,.num,.scale{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.push{margin-left:auto}header .digits{text-align:right;letter-spacing:.03em}.sub{font-size:13px}h2{font-size:clamp(18px,1.55vw,26px);margin:0;line-height:1.2}
+.layout{display:grid;grid-template-columns:clamp(230px,20.2vw,350px) minmax(0,1fr);gap:clamp(16px,2vw,34px);padding:16px 0 0}
+aside{background:#e7ece7;overflow:hidden;position:relative;min-height:536px;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}
+.map{position:relative;min-height:440px;flex:1}#map{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none;user-select:none;cursor:grab}#map:active{cursor:grabbing}
+.mapHeading{padding:11px 13px 0;display:flex;align-items:center;gap:5px;font-weight:670}.mapHeading button{padding:5px 9px;font:600 14px var(--mono)}.mapHeading button:last-child{font:500 12px 'Microsoft YaHei UI',sans-serif}
+.legend{justify-content:center;gap:6px 13px;padding:9px 7px;color:#3c5350;font-size:11px;line-height:1.1}.legend span{display:flex;align-items:center;gap:5px}.legend i{display:inline-block;width:17px;height:3px}
+.mpin{cursor:pointer}.mpin:hover .core{fill:var(--red)}.mpin .core{fill:#fdfcf7;stroke:#303e3a;stroke-width:2.7px}.mpin.selected .core{fill:var(--red);stroke:white}
+.head{margin:0 0 11px;gap:9px}.tag{font-weight:bold;font-size:17px;color:var(--red)}.head select{max-width:290px;text-overflow:ellipsis;min-height:35px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}.caption{font-size:12px;gap:6px;height:37px;white-space:nowrap}.caption select{min-width:155px;padding:5px 8px;max-width:75%;font-size:13px}
+.time{font:14px var(--mono);color:var(--ink)}.screen{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:6px;background:#0c1719}
+video,img{width:100%;height:100%;object-fit:contain;display:block}video{background:#060c0d}img{cursor:zoom-in}.bad{position:absolute;inset:0;color:white;padding:26px;font-size:14px;background:#1b3538;line-height:1.7}
+figcaption button{padding:5px 8px;font-weight:500}.trans{margin:10px 0 14px;gap:6px;font-size:13px}.trans button{padding:6px 10px}.trans .nav{font-size:14px}.dark{color:#fff;background:var(--ink);border-color:var(--ink)}.dark:hover:not(:disabled){background:#365451}button[aria-pressed=true]{color:white;background:var(--red);border-color:var(--red)}
+
+.description{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}.description p{margin:4px 0 0;line-height:1.63;font-size:14px}
+.kicker{color:var(--muted);font-size:12px;letter-spacing:.05em}.place{font-size:14px;white-space:nowrap;font-weight:600;text-align:right}.place .sub{font:12px/1.5 var(--mono);font-weight:400}
+.profile{border-top:1px solid var(--line);padding-top:10px}.profile .flex{font-size:12px;color:var(--muted);gap:6px}.profile .digits{color:var(--ink)}#graph{width:100%;height:75px;display:block;cursor:crosshair;touch-action:pan-y}
+.tabs{display:flex;gap:5px;margin:9px 0 0;flex-wrap:wrap}.tabs button{border-color:transparent;background:#e0e6e1;padding:5px 11px;font-size:13px}.tabs button[aria-pressed=true]{background:var(--ink);color:white}
+footer{border-top:1px solid var(--line);margin:16px 0 0;padding-top:11px;gap:6px 14px}dialog{border:0;background:#101b1c;color:white;border-radius:8px;padding:10px;width:min(1720px,95vw);max-height:97vh}dialog::backdrop{background:#0e1b1dda}dialog img{max-height:83vh;cursor:zoom-out}dialog .flex{padding:7px 4px}dialog button{color:var(--ink)}
+#cornerTabs .buttons{gap:6px}
+#cornerTabs button[aria-pressed=true]{color:white;background:#b63c1c;border-color:#e87857}
+@media(max-width:670px){#cornerTabs{order:3;flex-basis:100%}#cornerTabs button{padding:6px 8px;font-size:12px}#cornerTabs .buttons{gap:4px}}
+#photos{color:var(--ink);background:var(--paper);width:min(1340px,calc(111vh + 278px),96vw);padding:16px 22px 20px;max-height:95vh}
+#photos .photoHead{border-bottom:2px solid var(--ink);padding:0 0 12px}
+#photos .photoHead small{color:var(--muted);font-size:13px}
+#fieldLayout{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:20px;padding-top:14px}
+#fieldLayout section{min-width:0}#fieldLayout.single{display:block}
+#photos nav{display:grid;gap:6px}#photos nav button{display:grid;grid-template-columns:53px 1fr;align-items:center;gap:8px;text-align:left;padding:10px 12px;white-space:normal}
+#photos nav button .tag{color:var(--red);font:700 15px var(--mono)}
+#photos nav button:hover,#photos nav button:focus{background:#f8e6da;color:var(--ink);border-color:var(--red)}
+#photos h3{margin:8px 0 10px;font-size:15px}
+#photos p{color:var(--muted);font-size:13px;margin:9px 0 0;line-height:1.65}
+#fieldChoices{gap:4px;flex-wrap:wrap;min-width:0}#photos .tabs{flex-wrap:wrap;row-gap:8px}#photos .tabs{margin:0 0 11px;align-items:center}
+#fieldScreen{--cut:50%;position:relative;aspect-ratio:3/2;width:100%;overflow:hidden;isolation:isolate;border-radius:5px;background:#151f20;touch-action:pan-y;user-select:none}
+#fieldScreen img,#fieldRight,#fieldCut{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;pointer-events:none;object-fit:cover;cursor:inherit}
+#fieldRight{clip-path:inset(0 0 0 var(--cut))}
+#fieldCut{pointer-events:auto;appearance:none;opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}
+#fieldCut::-webkit-slider-thumb{appearance:none;width:1px;height:200vh}
+#fieldCut::-moz-range-thumb{height:100vh;width:1px}
+#fieldScreen:focus-within{outline:3px solid #f38546;outline-offset:1px}
+#fieldScreen b{position:absolute;top:12px;left:12px;padding:4px 10px;font-size:12px;color:white;background:#162724d9;border-radius:3px;pointer-events:none}
+#fieldScreen b:nth-of-type(2){left:auto;right:12px}
+#cutMark{position:absolute;left:var(--cut);inset-block:0;width:2px;background:#fff;box-shadow:0 0 6px #152524;transform:translateX(-50%);pointer-events:none}
+#cutMark::before{content:'‹  ›';position:absolute;left:50%;top:72%;transform:translate(-50%,-50%);width:35px;text-align:center;font:bold 21px/35px Arial;white-space:pre;border-radius:50%;color:var(--ink);background:#fff;box-shadow:0 2px 9px #10272488}
+#fieldScreen[data-at="0"] b:first-of-type,#fieldScreen[data-at="100"] b:nth-of-type(2),#fieldScreen:is([data-at="0"],[data-at="100"]) #cutMark{visibility:hidden}
+#photos .fieldFocus{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:850px){#photos{padding:12px;width:96vw}#fieldLayout{grid-template-columns:1fr;gap:6px}#photos nav{grid-template-columns:repeat(2,1fr)}#photos nav button{padding:7px;font-size:13px;gap:5px;grid-template-columns:46px 1fr}#photos nav button .tag{font-size:13px}#photos .photoHead small{display:none}}
+@media(max-width:540px){#photos nav{grid-template-columns:1fr}#photos .tabs .push{width:100%}#photos .tabs button{padding:6px 7px;font-size:12px}#photos .tabs .buttons{gap:4px}#fieldScreen b{top:5px;font-size:11px;padding:2px 6px}}
+@media(max-width:1130px){.layout{grid-template-columns:218px minmax(0,1fr);gap:14px}.trans .push{margin-left:0}.head select{max-width:200px}.frames{gap:7px}.caption{font-size:11px}.caption select{min-width:0;font-size:12px}.caption .digits{font-size:12px}.trans button{padding:5px 8px}}
+@media(max-width:915px){.layout{grid-template-columns:100%}aside{order:2;min-height:485px}.description{gap:10px}header .digits{font-size:12px}h1 span{display:none}header{gap:10px}}
+@media(max-width:640px){.frames{display:block}.head select{max-width:100%;width:100%}.trans .buttons{gap:5px}.trans .nav{padding:6px 8px}.description{display:block}.place{text-align:left;margin-top:8px}main{padding:12px}.header .digits{margin:0}header .digits{display:none}#graph{height:60px}}
+[hidden]{display:none!important}#view{min-width:0}#roof{cursor:zoom-in}#original{max-height:82vh;aspect-ratio:16/9}
+#roadclock{margin-left:auto;color:var(--muted);font-size:13px}
+@media(max-width:1250px){#roadclock{display:none}.caption{gap:5px}.caption select{min-width:0}.caption #view{max-width:50%}.caption button{margin-left:auto}.caption .time{font-size:12px}}
+@media(max-width:754px) and (min-width:641px){.caption .time{font-size:11px}.caption select{max-width:60%}}
+#bounce{background:var(--paper);color:var(--ink);padding:16px 22px;width:min(1040px,96vw)}
+#bounce .intro{margin:2px 0 12px;color:#506361;font-size:13px}
+#bounce .key{font-size:12px;gap:6px 16px;margin:6px 0 6px}
+#bounce .key i{display:inline-block;width:15px;height:3px;margin-right:6px;vertical-align:middle}
+#bounce select{font-variant-numeric:tabular-nums}
+#bounce .m{margin:0;color:#465a57;font-size:13px}
+#bounce .marker{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:14px var(--mono);font-variant-numeric:tabular-nums;line-height:1.5}
+#bounce .marker b{font-size:17px;color:var(--ink)}
+#bounce .marker span{white-space:nowrap}
+#bounce .head select{text-overflow:ellipsis;max-width:min(100%,375px)}
+#bounce .head{border-bottom:1px solid var(--line);padding:0 0 10px;margin:0 0 11px}
+#bounce .rdata{display:grid;grid-template-columns:minmax(0,1.08fr) 1fr;align-items:center;gap:16px}
+#bounce .rdata.single{grid-template-columns:minmax(0,1fr);max-width:770px;margin:auto}
+#bounce .plot{align-self:center}
+#bounce .contact{display:block;line-height:1.5;margin-top:10px;color:#bb411f;font-weight:630;min-height:24px}
+#trace{width:100%;aspect-ratio:580/276;display:block;cursor:crosshair;touch-action:none}
+#sample{margin:0 0 0 7%;width:91%;accent-color:#233c36;cursor:pointer}
+#bounce .rfoot{padding:11px 0 2px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+#bounce .rfoot p{margin:0 0 5px}#slow{background:var(--ink);color:white}
+#jumpToe{margin-left:auto}
+@media(max-width:920px){#bounce .rdata{grid-template-columns:1fr;gap:7px}#bounce .screen{width:min(100%,476px);margin:auto}#bounce .plot{max-width:590px;width:100%;margin:auto}#bounce{padding:14px}#bounce .marker b{font-size:14px}}
+@media(max-width:630px){#bounce .marker{font-size:11px;gap:3px 9px}#bounce .flex{gap:6px}#bounce h2{font-size:16px}#bounce .head select{max-width:100%;width:100%;order:3}.head h2{margin-right:auto}.head #slope{margin-left:0}.head #locate{margin:0}.head #slope,.head #locate{padding:6px 8px}}
+#mapswitch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;background:#dce6df;border-top:1px solid #bfccc5;padding:7px 4px}
+#mapswitch button{font-size:12px;padding:5px 8px;white-space:nowrap}
+#mapswitch [aria-pressed=true]{background:var(--ink);color:white}
+#mapswitch button:hover{border-color:#38524c}
+#mapcredit{font-size:11px;line-height:1.45;color:#37524a;background:#dce6df;text-align:center;padding:0 6px 6px}
+#lampKey{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 15px;color:#243d39;background:#f4f4e9;padding:6px 9px;font-size:12px}
+#lampKey span:not(:last-child)::before{content:"";display:inline-block;width:10px;height:10px;background:#6653b9;box-shadow:0 0 0 1.5px #2c3145;vertical-align:0;margin-right:6px;border-radius:50%}
+#lampKey .portable::before{background:#ffc64c!important;border-radius:1px!important}
+#lampKey .arch::before{background:#fc7660!important;border-radius:1px!important;transform:rotate(45deg)}
+#lampKey .tunnel::before{background:#80c977!important;border-radius:1px!important}
+#lampKey .swan::before{background:#53d5df!important;border-radius:1px!important;transform:rotate(45deg)}
+#lampLayer g[data-kind]{cursor:pointer}#lampLayer g[data-kind]:hover>*{stroke:#ae3718;stroke-width:4px}
+#mapcredit a{color:inherit;text-decoration-color:#8aa59e}
+#maproom{padding:0;width:min(1220px,96vw);height:min(1200px,94vh);max-height:96vh;overflow:hidden;color:var(--ink);background:#e7ece7}
+#maproom aside{height:100%;border:0;min-height:0}
+#maproom .map{min-height:125px}
+#maproom .mapHeading{padding:8px 10px;gap:7px}
+#maproom #mapclose{padding:6px 16px;background:var(--ink);color:white}
+#maproom #maphome{font-weight:600}
+#maproom #mapname{text-overflow:ellipsis;max-width:42%;white-space:nowrap;overflow:hidden}
+#maproom .legend{padding:6px}
+#maproom #mapswitch button{padding:5px 15px}
+#maproom #mapswitch{gap:10px}
+#maproom #locread{display:block}
+#locread{text-align:center;font:12px/1.52 var(--mono);padding:4px 5px;color:#2a4440;background:#dde6df;display:none}
+#map{background:#e7ece7}
+#map.photo{background:#abbcaf}
+#map .labelInk{paint-order:stroke;stroke:#f2f4eb;stroke-width:6;stroke-linejoin:round}
+#map .mpin{outline:none}
+#map .mpin:focus-visible .core{fill:var(--red)}
+@media(max-width:1130px){#mapswitch button{font-size:11px;padding:4px 5px}.mapHeading{padding-inline:8px}}
+@media(max-width:600px){#maproom #mapname{font-size:12px}#maproom .mapHeading{gap:4px}#maproom #mapswitch button{padding:5px 8px}#maproom #mapclose{padding:6px 11px}}
+#mapswitch .maplayers{display:none}
+#maproom #mapswitch .maplayers{display:inline-block}
+#maproom #mapswitch #transparency{display:inline-block}
+#maproom #mapswitch {padding:5px 7px}
+#maproom #mapswitch button {padding:5px 10px}
+#maproom .legend{padding-block:7px}
+#maproom #locread{color:#1f302b}
+#maproom #mapcredit{font-size:11px}
+#swing{width:min(1280px,97vw);padding:15px 22px 17px;background:var(--paper);color:var(--ink)}
+#swing .caption{font-size:13px;gap:8px}
+#swing header{border-color:var(--line);gap:10px}
+#swing .small{font-size:13px;margin:8px 0 3px}
+#swing .caption b{font-size:14px}
+#refCount{color:#165f59}#simCount{color:#a43718}
+#signals{width:100%;display:block;margin:9px 0 0;touch-action:none;cursor:crosshair}
+#framePick{width:calc(100% - 8% + 12px);margin:0 calc(4% - 6px);accent-color:var(--ink);cursor:pointer}
+#offset{font-weight:600;white-space:nowrap}
+#pairFail{color:var(--red)}
+@media(max-width:805px){#swing{padding:11px}#swing .caption{gap:6px;font-size:11px}#swing .controls{gap:5px}#swing button{padding:6px 9px}#swing header{gap:6px}}
+@media(max-width:640px){#swing select{order:3;width:100%}#swing .caption{height:29px}#swing .small{font-size:12px}#offset{font-size:12px}#signals{min-height:48px}#swing h2{font-size:16px}}
+#traceStudy{font-size:14px}#traceStudy .flex{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#traceStudy .traceLayout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:20px;align-items:center;margin:10px 0}
+#traceStudy .traceKey{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13px}
+#traceStudy .traceKey span{display:inline-block;border-top:4px solid;padding-top:3px;font-variant-numeric:tabular-nums}
+#traceStudy figure{padding:0;margin:0;min-width:0}#traceVideo{display:block;width:100%;aspect-ratio:16/9;background:#161e21;border-radius:4px}
+#traceChart{display:block;width:100%;touch-action:none;cursor:crosshair;margin-top:8px}
+#traceSlide{width:100%;margin:3px 0;accent-color:#13776c}
+#traceMark,#traceDistance{font-variant-numeric:tabular-nums}
+#traceStudy p{margin:8px 0;line-height:1.65}
+@media(max-width:780px){#traceStudy .traceLayout{grid-template-columns:minmax(0,1fr);gap:5px}#traceStudy .traceKey{gap:6px 10px;font-size:12px}}
+#profileRoom{width:min(1080px,97vw);background:var(--paper);color:var(--ink);padding:16px 22px}
+#profileRoom header{border-bottom:1px solid var(--line)}#profileRoom p{margin:5px 1px;font-size:13px;max-width:91em}
+#profileRoom .flex{gap:10px}#profileRoom #profileJump{margin:7px 0 0}
+#profileRoom :is(button,select,input){font-size:13px}#metricS{width:88px;text-align:right;border-radius:4px;background:white;padding:6px 4px;color:var(--ink);border:1px solid #adbeba;font:15px var(--mono)}
+#surfacePlot{display:block;width:100%;touch-action:none;cursor:crosshair}
+#metricSlide{width:93%;margin:0 0 0 5.04%;accent-color:var(--ink);cursor:pointer}
+#profileRoom #metricLine{justify-content:space-between;padding-bottom:1px}
+#metricLine b{font:700 15px var(--mono)}
+#metricLine span{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#metricLine span i{display:inline-block;width:12px;height:4px;vertical-align:middle;margin-right:5px}
+#statLine{font-size:13px;border-bottom:1px solid var(--line)}
+#statLine b{font:700 15px var(--mono)}
+#profileOpen{font-size:12px;padding:3px 8px}
+@media(max-width:650px){#profileRoom{padding:12px}#profileRoom .flex{gap:5px}#statLine{font-size:12px}#metricLine span{font-size:12px}#metricLine b{font-size:13px}#profileRoom button{padding:5px 7px}#profileRoom p{font-size:12px}#profileRoom #metricWatch{margin-left:0}#surfacePlot{min-height:148px}}
+
+#timingOpen{font-size:12px;padding:3px 8px}
+#timingRoom{color:var(--ink);background:var(--paper);width:min(997px,97vw);padding:16px 21px 14px}
+#timingRoom h2{font-size:22px;letter-spacing:-.02em}
+#timingRoom .flex{gap:8px;padding:0}
+#timingRoom .ctrlHeader{padding-bottom:10px;gap:7px}
+#timingRoom button{font-size:13px;padding:6px 10px}
+#timingRoom button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#timingRoom .ctrlIntro{margin:0 0 10px;font-size:14px}
+#timingPlan{display:block;width:100%;border:1px solid #c7d1cb;background:#e6ece6;border-radius:5px;cursor:crosshair;touch-action:none}
+#timingRoom #timingInputs{gap:10px;display:grid;align-items:center;grid-template-columns:max-content max-content auto max-content max-content;margin:11px 0}
+#timingRoom #timingInputs input{width:100%;min-width:43px;accent-color:#07766d;cursor:pointer}
+#timingRoom #timingRead{display:flex;align-items:center;justify-content:space-between;gap:5px 15px;flex-wrap:wrap;margin:0 0 7px;font-weight:610;font-size:14px}
+#timingRoom #timingGps{font:14px var(--mono);color:#235851}
+#timingRoom #scaleRead{font:700 16px var(--mono);min-width:68px;text-align:center;color:#0b6f65}
+#timingRoom .proof{border-top:1px solid var(--line);padding:9px 0 0;display:grid;grid-template-columns:1fr max-content;align-items:center;gap:5px 20px}
+#timingRoom .proof p{margin:0;font-size:13px;color:#465a56}
+#timingRoom .proof a{color:#125f58;text-underline-offset:3px}
+#timingRoom button.dark{color:white}
+#timingRoom #timingOrigin{font-size:12px}
+#timingRoom #timingLegend{margin:6px 0 0;color:#526660;font-size:12px}
+#timingLegend i{width:15px;height:4px;display:inline-block;margin:0 4px 2px 0}
+@media(max-width:660px){
+  #timingRoom{padding:12px}
+  #timingRoom h2{font-size:17px}
+  #timingRoom button{padding:5px 7px;font-size:12px}
+  #timingRoom .flex{gap:4px}
+  #timingRoom #timingInputs{grid-template-columns:max-content minmax(20px,1fr) max-content max-content;gap:6px;font-size:13px}
+  #timingRoom #timingInputs label{display:none}
+  #timingRoom #timingRead,#timingRoom #timingGps{font-size:12px}
+  #timingRoom .proof{grid-template-columns:1fr}
+  #timingRoom .proof button{margin-top:4px}
+  #timingRoom #scaleRead{font-size:14px;min-width:60px}
+  #timingRoom .ctrlIntro{font-size:13px}
+  #timingRoom #timingLegend{font-size:11px}
+  #timingRoom .planScroll{overflow:auto;border-radius:4px}
+  #timingRoom #timingPlan{min-width:655px;touch-action:auto}
+}
+</style></head>
+<body><main>
+<header><span class="brand">SS14</span><h1>丰田市超级短道<span>Toyota City SSS</span></h1><div class="push digits">RALLY JAPAN　2025 / 11 / 08<br><span class="sub">车载与 BeamNG 昼夜对照</span></div></header>
+<div class="layout">
+<aside id="guide">
+<div class="mapHeading"><span id="mapname">赛段走向</span><button class="push" id="plus" title="放大">＋</button><button id="minus" title="缩小">－</button><button id="home">全图</button><button hidden id="mapclose">关闭</button></div>
+<div class="map"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="-382 -580 946 1180" role="img" aria-label="可拖动的路线，北向上，点击圆点查看对应画面"></svg></div>
+<div class="legend"><span><i style="background:#687f7d"></i>赛前</span><span><i style="background:#cb3e1f"></i>计时</span><span><i style="background:#306876"></i>减速</span></div>
+<div id="mapswitch"><button id="aerial" aria-pressed="false">航拍</button><button id="transparency" aria-pressed="true" hidden>路线</button><button class="maplayers" id="pavement" aria-pressed="false">铺装</button><button class="maplayers" id="rows" aria-pressed="false">水马</button><button class="maplayers" id="lampSwitch" aria-pressed="false">灯位</button><button class="maplayers" id="below" aria-pressed="false" title="隐藏丰田大桥桥面，检查下面两条路线">只看桥下</button><button id="mapopen">放大地图</button></div>
+<div id="lampKey" hidden><span class="fixed">固定杆灯</span><span class="portable">临时照明</span><span class="swan">桥面弯杆灯</span><span class="arch">桥拱灯</span><span class="tunnel">通道灯</span><span>含发车区和终点后方。点选可看附近车载。灯位按画面估算。</span></div>
+<div id="mapcredit" hidden>航拍取自<a href="https://maps.gsi.go.jp/development/ichiran.html" rel="noopener noreferrer" target="_blank">日本国土地理院</a>，已按地图坐标拼接。拍摄日期与比赛日不同。</div>
+<output id="locread">在图上移动鼠标可读坐标</output>
+</aside>
+<section>
+<div class="flex head"><span id="index" class="tag"></span><h2 id="title"></h2><button class="push" id="slope" aria-haspopup="dialog">坡脚测量</button><button id="locate" aria-haspopup="dialog">现场核对</button><select aria-label="选择沿线位置" id="positions"></select></div>
+<div class="frames">
+<figure>
+<figcaption class="caption"><b>车载</b><select aria-label="车辆及镜头" id="camera"></select><span class="push time" id="clock"></span></figcaption>
+<div class="screen"><video id="film" controls muted preload="metadata" playsinline></video><div id="nofile" class="bad" hidden>未能读取本地车载。请把对照页保留在 work/ss14，录像保留在仓库根目录的 ref 文件夹。也可以切换镜头。<br><br>浏览器需要能播放 H.264 视频。</div></div>
+</figure>
+<figure>
+<figcaption class="caption"><b>BeamNG.drive</b><select id="view" aria-label="游戏画面"><option value="drive">白天跟车</option><option value="still">白天地标</option><option value="night">夜间地标</option></select><span id="roadclock" class="time"></span><button class="push" id="expand">放大</button></figcaption>
+<div class="screen"><img alt="游戏内对应位置" id="game"><video id="roof" playsinline muted preload="auto" hidden aria-label="沿赛段的同步游戏录像"></video></div>
+</figure>
+</div>
+<div class="trans">
+<button id="back" title="车载回退 0.2 秒">−0.2 s</button><button id="play" class="dark">播放</button><button id="fwd" title="车载前进 0.2 秒">+0.2 s</button>
+<button id="reset">回到地标</button>
+<select id="speed" aria-label="回放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
+<button aria-pressed="true" id="follow">跟随地标</button>
+<div class="push buttons"><button class="nav" id="prev">← 上一处</button><button class="nav" id="next">下一处 →</button></div>
+</div>
+<div class="description">
+<div><div class="kicker" id="where"></div><p id="details"></p></div>
+<div class="place"><span id="chain"></span><br><span class="sub" id="gps"></span></div></div>
+<div class="profile"><div class="flex">模型高程　<span class="digits" id="grade"></span><button id="profileOpen" aria-haspopup="dialog">路面实测</button><button id="timingOpen" aria-haspopup="dialog">计时线定位</button><span class="push">点击剖面跳到附近画面</span></div><svg id="graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 86" preserveAspectRatio="none" aria-label="沿行车参考线的高程，灰蓝部分为计时结束后的道路"></svg></div>
+<div class="tabs" id="sections"></div>
+</section></div>
+<footer><span>赛会全长 3.05 km　贴桶参考线 <span id="modelLength"></span></span><span id="mediaNote">左侧可选赛会车载和旧版 Astral 录像。右侧为新版实机截图，夜间无赛车大灯。地标按位置近似同步。</span><a href="ss14_review_v1.html" hidden id="previousCourse" style="color:inherit">首版对照和旧路线回放</a><span class="push">← → 切换位置　空格播放　录像仅在本地读取</span></footer>
+</main>
+<dialog id="timingRoom" aria-labelledby="timingTitle">
+<div class="flex ctrlHeader">
+  <h2 id="timingTitle">计时线定位</h2>
+  <button id="startPlan" aria-pressed="true">起点</button>
+  <button id="finishPlan" aria-pressed="false">飞行终点</button>
+  <button id="photoPlan" class="push" aria-pressed="false">航拍底图</button>
+  <button id="exitPlan">关闭</button>
+</div>
+<p id="timingIntro" class="ctrlIntro"></p>
+<div class="planScroll"><svg id="timingPlan" viewBox="0 0 1000 429" role="img" aria-label="沿行车方向俯视计时线及附近参照物，向右为前进方向"></svg></div>
+<div id="timingLegend" class="flex">
+<span><i style="background:#f06434"></i>当前模型</span>
+<span><i style="background:#08776c"></i>照片比对线</span>
+<span class="push" id="planCaption">按模型尺寸绘制。可临时移动比对线，不修改地图。</span>
+</div>
+<div id="timingInputs">
+<label for="markShift">沿行驶方向移动</label>
+<output id="scaleRead" for="markShift"></output>
+<input type="range" min="-100" max="100" step="1" value="0" id="markShift" aria-label="相对模型线的偏移，每格 10 厘米">
+<button id="resetPlan">归零</button>
+<button id="goPlan" class="dark">查看车载</button>
+</div>
+<div id="timingRead"><output id="timingReference"></output><output id="timingGps"></output></div>
+<div class="proof">
+<p id="timingEvidence"></p>
+<p id="timingOrigin"><a id="planSource" href="#" target="_blank" rel="noopener noreferrer"></a><br><a href="https://maps.gsi.go.jp/development/ichiran.html" rel="noopener noreferrer" target="_blank">航拍取自日本国土地理院</a></p></div>
+</dialog>
+<dialog id="maproom" aria-label="航拍和赛段"></dialog>
+<dialog id="profileRoom" aria-labelledby="profileTitle">
+<header class="flex"><h2 id="profileTitle">行车路面实测</h2><button hidden class="push" id="traceOpen" aria-pressed="false">绕桶出口高差</button><button id="profileClose">关闭</button></header>
+<section id="mainProfile">
+<div class="flex" id="profileJump">
+<label for="metricS">起点后</label><input id="metricS" type="number" min="0" step=".1" inputmode="decimal">m
+<button id="metricHere">当前位置</button><button id="metricSouth">南场起伏</button><button id="metricRiver">沿河窄路</button><button id="metricExit">绕桶出口</button><button id="metricNorth">北场起伏</button><button id="metricToe">坡脚</button><button id="metricTop">坡顶</button>
+<select aria-label="剖面显示范围" id="metricSpan"><option value="25">25 m</option><option value="50">50 m</option><option value="120" selected>120 m</option><option value="500">500 m</option><option value="0">全赛段</option></select>
+<button id="metricWatch" class="push">看附近车载</button>
+</div>
+<div id="metricLine" class="flex"></div>
+<svg id="surfacePlot" viewBox="0 0 940 321" role="img" aria-label="上图为游戏道路高程，下图为一米内的相对起伏"></svg>
+<input id="metricSlide" type="range" min="0" step="1" value="0" aria-label="沿计时路线移动">
+<p id="riseNote" hidden style="background:#e1efdc;color:#1d453e;padding:7px 11px;margin:4px 0;border-radius:4px;font-size:13px"></p>
+<div id="statLine" class="flex"></div>
+<p class="small">上图是 BeamNG 的路面碰撞高度。下图比较中点与前后各半米两点连线的高度差。正值向上，负值向下，上坡和下坡的衔接也会影响读数。沿参考线每隔约 35 cm 取样，在左右 1.12 m 处各测一条平行线。只包含计时段。</p>
+</section>
+<section id="traceStudy" hidden>
+<div class="flex"><strong>绕桶出口　路面高差</strong><span class="push" id="traceDistance"></span></div>
+<div class="traceLayout">
+  <div>
+    <div class="traceKey" id="traceKey"></div>
+    <svg viewBox="0 0 640 262" id="traceChart" role="img" aria-label="同一走线上的旧版、新版和国土地理院地形相对高程"></svg>
+    <input type="range" min="0" step="1" id="traceSlide" aria-label="沿赛道参考线查看三组高差">
+    <div class="flex" id="traceTime"><span id="traceMark"></span><button class="push" id="traceZero">起点</button><button id="traceLow">终点</button></div>
+  </div>
+  <figure>
+    <figcaption class="flex"><b>实赛车载</b><select id="traceCamera" aria-label="选择实赛车载"><option value="1">i20 N Rally1</option><option value="3">Puma Rally1</option><option value="5">GR Yaris Rally1</option><option value="6">GR Yaris Rally2</option></select><span class="push digits" id="traceClock"></span></figcaption>
+    <video id="traceVideo" muted preload="none" playsinline></video>
+    <div class="flex"><span id="traceCrossfall"></span><button id="traceWatch" class="push">回到这帧</button></div>
+  </figure>
+</div>
+<p>拖动曲线或滑块，核对出弯到北场入口的高差。旧版和新版都在游戏中沿同一条参考线测量，每隔 12.5 厘米取一点。三条线都从图中起点算起。</p>
+<p class="small">地形取自国土地理院 1 米高程数据。每个位置取周围 2 米见方范围内的中值。车载时间按桥墩和弯口估算。纵坡为负时下坡，横坡为正时左边高。</p>
+</section>
+
+</dialog>
+<dialog id="bounce" aria-labelledby="bounceTitle">
+<div class="flex head"><h2 id="bounceTitle">上堤坡脚</h2><select id="probe" aria-label="选择测试车入坡速度"></select><button class="push" id="endProbe">关闭</button></div>
+<p class="intro"><span id="studyCar">原厂 Vivace 沥青拉力配置</span>。每次在同一个位置取车速，以车头到达坡脚基准点的时刻为零秒。车身抬头时俯仰角为正。三辆车的全程数据采自坡顶改动前，坡脚高度保持不变。</p>
+<div class="marker" id="counts"></div>
+<div id="rdata" class="rdata">
+<div class="screen" id="sloframe"><video id="slowmo" preload="metadata" playsinline muted aria-label="游戏内经过坡脚的画面"></video></div>
+<div class="plot">
+<svg id="trace" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 276" aria-label="俯仰角和前后轴轮荷随时间的变化"></svg>
+<input type="range" id="sample" min="0" max="1" step="1" value="0" aria-label="选择采样时刻">
+<div class="flex key"><span><i style="background:#34495b"></i>俯仰角</span><span><i style="background:#0d7362"></i>前轴轮荷</span><span><i style="background:#c04722"></i>后轴轮荷</span><span><i style="background:#ebb58e;height:9px"></i>车身触地</span></div>
+</div>
+</div>
+<div class="flex"><button id="slow">慢放 0.25×</button><button id="peakLoad">后轴峰值</button><button id="tap">首次触地</button><button id="damageWhen" hidden>读数变化</button><button id="pair" aria-haspopup="dialog" hidden>实车与游戏逐帧对照</button><button id="jumpToe">回到坡脚</button></div>
+<output id="contact" class="contact"></output>
+<div class="rfoot"><p id="result"></p><p class="m" id="sampling"></p></div></dialog>
+<dialog id="swing" aria-labelledby="swingTitle">
+<header class="flex"><h2 id="swingTitle">坡脚逐帧对照</h2><select id="angle" aria-label="车载镜头"></select><select id="virtualAngle" aria-label="游戏内对照车辆"></select><button class="push" id="swingClose">返回测量</button></header>
+<p class="small">两边以远景向下移动最快的一帧对齐。可以切换比赛和游戏车辆，比较抬头和回落的时间。游戏车速取自各车经过坡脚时的记录。</p>
+<div class="frames">
+<figure>
+<figcaption class="caption"><b>比赛</b><span id="refCount"></span><output class="push time" id="refTime"></output></figcaption>
+<div class="screen"><video id="refPair" preload="metadata" muted playsinline></video></div>
+</figure>
+<figure>
+<figcaption class="caption"><b>游戏</b><span id="simCount"></span><output class="push time" id="simTime"></output></figcaption>
+<div class="screen"><video id="simPair" preload="metadata" muted playsinline></video></div>
+</figure>
+</div>
+<svg id="signals" viewBox="0 0 1000 118" role="img" aria-label="两个镜头内的远景垂直移动量，圆点标出移动最快的时刻"></svg>
+<input id="framePick" type="range" min="-26" max="42" step="1" value="0" aria-label="相对抬头的帧数">
+<div class="flex controls">
+<button class="dark" id="moviePlay">慢放 0.25×</button><button id="decFrame">上一帧</button><button id="incFrame">下一帧</button><button id="impact">对齐点</button><button id="refDrop">比赛回落</button><button id="simDrop">游戏回落</button><button id="showLoad" title="回到这趟游戏测试，查看所选帧对应的轮荷和车身触地情况">看这帧的轮荷</button>
+<output id="offset" class="push digits"></output>
+</div>
+<p id="cueExplain" class="small">每秒 60 帧。两个圆点标出远景向下和向上移动最快的时刻。曲线按各镜头最大位移缩放，只比较时间。夜间可追踪的地标较少，取景范围会影响读数。「看这帧的轮荷」会跳到游戏中同一趟的最近采样。实车轮荷和触地情况无法从画面确定。</p>
+<p id="pairFail" class="small" hidden>未找到录像。请保留原来的 ref 目录和本页同目录的游戏录像。</p>
+</dialog>
+<dialog id="photos" aria-labelledby="photosTitle">
+<div class="flex photoHead"><h2 id="photosTitle">现场核对</h2><small>丰田大桥下　从草地望向堤顶</small><button class="push" id="dismiss">关闭</button></div>
+<div id="fieldLayout">
+<section id="fieldPane">
+<div class="tabs"><div class="buttons" id="fieldChoices"></div><div class="push buttons"><button id="realOnly">只看现场</button><button id="fieldHalf">一半</button><button id="gameOnly">只看游戏</button></div></div>
+<div id="fieldScreen">
+<img id="fieldPhoto" alt="从观众区拍摄的现场照片"><div id="fieldRight"><img id="fieldGame" alt="同方向的 BeamNG 实机画面"></div>
+<b>现场</b><b>BeamNG</b><span id="cutMark" aria-hidden="true"></span>
+<input id="fieldCut" type="range" min="0" max="100" step="1" value="50" aria-label="左侧现场照片占比">
+</div>
+<p id="fieldNote" aria-live="polite"></p></section>
+<section><h3>回到车载</h3><nav aria-label="调整位置"></nav>
+<p>时间取自 i20 N 车顶录像。切换车辆后，按同一处地标跳转。</p>
+<p class="fieldFocus" id="fieldGuide">左右拖动图像，或用方向键移动分界线。机位和焦距由照片估算。夜间游戏画面未加赛车大灯，观众未建模。</p>
+</section>
+</div></dialog>
+<dialog id="zoom"><div class="flex"><b id="bigtitle"></b><div id="cornerTabs" hidden><div class="buttons" role="group" aria-label="对照视角"></div></div><button class="push" id="close">关闭</button></div><img id="large" alt="放大游戏视角"><video id="original" muted controls playsinline hidden></video></dialog>
+<script>
+'use strict';
+const data=/*OFFLINE_DATA*/null;
+const $=s=>document.getElementById(s), labels=data.labels, film=$('film'),map=$('map'), graph=$('graph'), svgns=map.namespaceURI;
+let index=0,cam=1,pending=0,automatic=true,whole=[-380,-591,907,1137], box=whole.slice(), pins=[], focus,tracker,followFrame;
+const end=data.course.at(-1)[0];
+$('modelLength').textContent=(data.ff/1000).toFixed(3)+' km';
+function svg(tag,attr,parent=map){
+  const el=document.createElementNS(svgns,tag);
+  for(const [k,v] of Object.entries(attr))el.setAttribute(k,v);
+  parent.appendChild(el);return el;
+}
+function text(x,y,s,size=26,fill='#415959',weight=580,parent=map){
+  const el=svg('text',{x,y,'font-size':size,fill,'font-weight':weight,'font-family':'Segoe UI,Microsoft YaHei UI,sans-serif'},parent);
+  el.textContent=s;return el;
+}
+function path(coords,stroke,width,style={},parent=map){
+  return svg('polyline',{points:coords.map(a=>a.join(',')).join(' '),fill:'none',stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round',...style},parent)
+}
+function dot(pt,r,fill,stroke='none',w=0,p=map){
+  return svg('circle',{cx:pt[0],cy:pt[1],r,fill,stroke,'stroke-width':w},p)
+}
+function draw(){
+  for(let i=-1200;i<=1200;i+=100){
+    path([[i,-1400],[i,1400]],'#dae2dc',1);path([[-1400,i],[1400,i]],'#dae2dc',1);
+  }
+  svg('polygon',{points:data.river.map(a=>a.join(',')).join(' '),fill:'#adcdd0'});
+  path([[-195,-519],[-237,-326],[-264,-190],[-240,44],[-232,149],[-225,221],[-173,410],[-124,550]],'#f5f6f0',16);
+  path([[-690,-250],[-223,-226],[150,-198],[770,-148]],'#fff',17);
+  path([[-670,135],[-142,178],[530,208]],'#fafbf6',18);
+  svg('ellipse',{cx:442,cy:-48,rx:86,ry:112,fill:'#d6dcd5',stroke:'#f9fbf5','stroke-width':15,transform:'rotate(-12 442 -48)'});
+  svg('ellipse',{cx:442,cy:-48,rx:45,ry:74,fill:'#b9cbb0',transform:'rotate(-12 442 -48)'});
+  svg('rect',{x:-336,y:243,width:121,height:111,rx:12,fill:'#d0d7cf',stroke:'#f7faf3','stroke-width':6,transform:'rotate(6 -280 290)'});
+  const base=[...map.children],sketch=svg('g',{id:'mapsketch'});
+  for(const el of base)sketch.append(el);
+  const photo=svg('g',{id:'mapphoto',style:'display:none'});
+  for(const [x,y,width,height,png] of data.ortho)svg('image',{x,y,width,height,href:'data:image/png;base64,'+png,preserveAspectRatio:'none'},photo);
+  $('aerial').hidden=!data.ortho.length;
+  const plot=svg('g',{id:'pavedArea',style:'display:none'});
+  const barriers=svg('g',{id:'waterRows',style:'display:none'});
+  for(const elev of ['ground','deck']){
+    const g=svg('g',{'data-elevation':elev},plot);
+    const wall=svg('g',{'data-elevation':elev},barriers);
+    for(const poly of data.layers[elev].area){
+      const d=poly.map(arr=>'M'+arr.map(pt=>pt.join(' ')).join('L')+'Z').join(' ');
+      svg('path',{d,fill:elev==='deck'?'#668594':'#222e31','fill-opacity':'.63',stroke:'#f7f3df','stroke-width':.22,'fill-rule':'evenodd'},g)
+    }
+    for(const [i,segments] of data.layers[elev].blocks.entries()){
+      const d=segments.map(([x,y,u,v])=>'M'+x+','+y+'L'+u+','+v).join(' ');
+      svg('path',{d,stroke:'#2c2b21','stroke-width':.71,fill:'none'},wall);
+      svg('path',{d,stroke:i?'#fffef8':'#ef3818','stroke-width':.50,fill:'none'},wall)
+    }
+  }
+  text(-360,223,'Sky Hall',29);text(320,107,'丰田体育场',32);text(228,232,'久澄桥');text(173,-237,'丰田大桥',29);
+  text(-315,-313,'上堤坡脚',29);text(-338,5,'白浜公园',29);text(272,-402,'矢作川',26,'#416771');
+  text(-319,-519,'N',32,'#1e423e',750);path([[-308,-499],[-308,-428]],'#1e423e',5);
+  svg('polygon',{points:'-308,-510 -323,-476 -308,-485 -293,-476',fill:'#1e423e'});
+  path([[312,514],[312,525],[412,525],[412,514]],'#455957',4);text(313,501,'100 m',28);
+  path(data.arrival,'#687f7d',7,{'stroke-dasharray':'12 9',id:'gridline'});
+  path(data.road,'#f9faf4',15,{id:'casing'});path(data.road,'#cb3e1f',8,{id:'trackline'});
+  path(data.post,'#306876',8,{'stroke-dasharray':'12 7',id:'coastline'});
+
+  for(const [x,y,tx,ty,l] of [[-200,448,-368,461,'起点'],[151,-198,154,-136,'飞行终点'],[371,-180,346,-274,'STOP'],[-20,-210,29,-307,'绕桶'],[-14,-497,-98,-548,'北场']]){
+    path([[x,y],[tx+17,ty-9]],'#586e6b',2);
+    text(tx,ty,l,32,'#1f3637',740)
+  }
+  for(const k of [105,301,475,691,845,955,1081,1189,1288,1392,1570,1918,2083,2195,2300,2388,2535,2608,2694,2845,2965,3144]){
+    const a=point(k),b=point(k+3);
+    svg('path',{d:'M-8 -8 L6 0 L-8 8',transform:'translate('+a[1]+' '+a[2]+') rotate('+Math.atan2(b[2]-a[2],b[1]-a[1])*180/Math.PI+')',fill:'none',stroke:k>data.ff?'#306876':'#bb3518','stroke-width':5,'stroke-linecap':'round'});
+  }
+  labels.forEach((q,i)=>{
+    const g=svg('g',{class:'mpin',transform:'translate('+q.xy.join(' ')+')','aria-label':q.title});
+    svg('title',{},g).textContent=q.title;
+    dot([0,0],14,'transparent','none',0,g);
+    dot([0,0],6.6,'#fff','none',0,g).classList.add('core');
+    g.addEventListener('click',e=>{if(!moved){go(i);if(mapRoom.open)mapRoom.close()}});
+    pins.push(g);
+  });
+  focus=dot([0,0],19,'none','#c53516',3);focus.setAttribute('pointer-events','none');
+  tracker=dot([0,0],7.7,'#122d2e','#fff',3);tracker.setAttribute('pointer-events','none');
+  const over=svg('g',{id:'mainlines'});
+  for(const o of [...map.children])if(o!==sketch&&o!==photo&&o!==plot&&o!==barriers&&o!==over)over.append(o);
+  const lights=svg('g',{id:'lampLayer',style:'display:none'});
+  const groups={ground:svg('g',{'data-elevation':'ground'},lights),deck:svg('g',{'data-elevation':'deck'},lights)};
+  const types={fixed:['固定杆灯','#715bc9'],portable:['临时照明','#ffc64c'],swan:['桥面弯杆灯','#53d5df'],arch:['桥拱灯','#fc7660'],tunnel:['通道灯','#80c977']};
+  for(const [kind,x,y,z] of data.lamps){
+    const [caption,color]=types[kind],roof=kind==='swan'||kind==='arch';
+    const which=nearest(0,q=>{
+      const n=labels.indexOf(q);
+      if(roof&&n<36||!roof&&kind==='portable'&&n>35||kind==='tunnel'&&n>=36)return Infinity;
+      return Math.hypot(q.xy[0]-x,q.xy[1]-y,point(q.s)[3]-z)
+    });
+    const a=svg('g',{'data-kind':kind,'data-x':x,'data-y':y},groups[roof?'deck':'ground']);
+    svg('title',{},a).textContent=caption+'　'+labels[which].title+'　X '+x.toFixed(1)+'　Y '+(-y).toFixed(1);
+    if(kind==='fixed')dot([0,0],7,color,'#231c32',2.2,a);
+    else svg('rect',{x:-6.5,y:-6.5,width:13,height:13,rx:1.4,fill:color,stroke:'#231c32','stroke-width':2.2,transform:roof?'rotate(45)':''},a);
+    a.addEventListener('click',()=>{if(!moved){go(which);if(mapRoom.open)mapRoom.close()}})
+  }
+  for(const key in types)$('lampKey').querySelector('.'+key).textContent=types[key][0]+' '+data.lamps.filter(v=>v[0]===key).length;
+  over.querySelectorAll('text').forEach(t=>{t.classList.add('labelInk');t.dataset.size=t.getAttribute('font-size')});
+}
+function graphX(s){return 8+1044*s/end}
+function plot(){
+  const pts=data.course.map(p=>[graphX(p[0]),62-(p[3]-9)*5.21]);
+  svg('polygon',{points:[[8,63],...pts,[1052,63]].map(p=>p.join(',')).join(' '),fill:'#dce5dd'},graph);
+  path(pts.filter(p=>p[0]<=graphX(data.ff)),'#a83f24',2.6,{},graph);
+  path(pts.filter(p=>p[0]>=graphX(data.ff)),'#306876',2.6,{},graph);
+  for(const k of [0,500,1000,1500,2000,2500,data.ff,end]){
+    const x=graphX(k);
+    path([[x,5],[x,64]],'#617676',.75,{'stroke-dasharray':'3 3'},graph);
+    const label=k===end?'STOP':k===0?'起点':k===data.ff?'FF':k+' m';
+    const t=text(x,80,label,13,'#405856',460,graph);t.setAttribute('text-anchor',k===0?'start':k===end?'end':'middle')
+  }
+  labels.forEach(l=>{const p=point(l.s);dot([graphX(l.s),62-(p[3]-9)*5.21],2.4,'#1f3c3a','#fff',.7,graph)});
+  svg('line',{id:'locator',x1:8,x2:8,y1:3,y2:66,stroke:'#142d2b','stroke-width':2},graph);
+  dot([8,63],5,'#c43919','#fff',1.4,graph).id='spot';
+  graph.addEventListener('click',e=>{
+    const r=graph.getBoundingClientRect();
+    go(nearest((1060*(e.clientX-r.left)/r.width-8)*end/1044,x=>x.s));
+  });
+}
+const within=(x,a,b)=>Math.min(b,Math.max(a,x));
+function point(s){
+  let k=0,h=data.course.length-1;
+  while(h-k>1){let m=Math.floor((h+k)/2);if(data.course[m][0]<=s)k=m;else h=m}
+  let a=data.course[k],b=data.course[h],f=within((s-a[0])/(b[0]-a[0]),0,1);
+  return a.map((x,j)=>x+f*(b[j]-x))
+}
+function nearest(target,key){
+  return labels.reduce((p,a,j)=>Math.abs(key(a)-target)<Math.abs(key(labels[p])-target)?j:p,0)
+}
+const two=x=>String(x).padStart(2,'0');
+const clock=x=>two(Math.floor(x/60))+':'+(x%60).toFixed(2).padStart(5,'0');
+let currentStation=0;
+function position(s){
+  currentStation=s;
+  const p=point(s),x=graphX(s);
+  tracker.setAttribute('cx',p[1]);tracker.setAttribute('cy',p[2]);
+  $('locator').setAttribute('x1',x);$('locator').setAttribute('x2',x);
+  $('spot').setAttribute('cx',x);$('spot').setAttribute('cy',62-(p[3]-9)*5.21);
+  $('grade').textContent=p[3].toFixed(1)+' m　'+(s<=data.ff?'起点后 '+Math.round(s):'终点后 '+Math.round(s-data.ff))+' m';
+}
+let photographic=false;
+const mapRoom=$('maproom'),guide=$('guide'),homeParent=guide.parentNode;
+let showDeck=true;
+function visibleLayer(btn){
+  const k=$(btn);
+  return k.getAttribute('aria-pressed')==='true';
+}
+function flipLayer(btn){
+  const on=!visibleLayer(btn);
+  $(btn).setAttribute('aria-pressed',String(on));return on;
+}
+function layerVisibility(){
+  const paint=visibleLayer('pavement');
+  $('pavedArea').style.display=paint?'':'none';
+  $('waterRows').style.display=visibleLayer('rows')?'':'none';
+  const lower=visibleLayer('below'),lights=visibleLayer('lampSwitch');
+  $('lampLayer').style.display=lights?'':'none';
+  $('lampKey').hidden=!lights;
+  for(const kind of ['swan','arch'])$('lampKey').querySelector('.'+kind).hidden=lower;
+  showDeck=!lower;
+  map.querySelectorAll('[data-elevation="deck"]').forEach(el=>el.style.display=lower?'none':'');
+  $('coastline').style.display=lower?'none':'';
+  $('mainlines').style.display=visibleLayer('transparency')?'':'none';
+  for(const id of ['casing','trackline'])$(id).setAttribute('points',(lower?data.under:data.road).map(p=>p.join(',')).join(' '));
+  pins.forEach((el,i)=>el.style.display=(i>=37&&lower)?'none':'');
+  tracker.style.display=focus.style.display=(index>=37&&lower)?'none':'';
+  updateView()
+}
+for(const id of ['pavement','rows','lampSwitch','below'])$(id).onclick=()=>{flipLayer(id);layerVisibility()};
+function background(on){
+  photographic=!!(on&&data.ortho.length);
+  $('aerial').setAttribute('aria-pressed',String(photographic));
+  $('aerial').textContent=photographic?'示意图':'航拍';
+  map.classList.toggle('photo',photographic);
+  $('mapsketch').style.display=photographic?'none':'';
+  $('mapphoto').style.display=photographic?'':'none';
+  $('mapcredit').hidden=!photographic;
+  $('transparency').hidden=!photographic&&!mapRoom.open;
+  $('mainlines').style.display='';
+  $('transparency').setAttribute('aria-pressed','true');
+  if(photographic&&box[2]===whole[2])scale(.37);
+  updateView();
+}
+$('aerial').onclick=()=>background(!photographic);
+$('transparency').onclick=()=>{
+  const on=$('mainlines').style.display==='none';
+  $('mainlines').style.display=on?'':'none';$('transparency').setAttribute('aria-pressed',String(on))
+};
+$('mapopen').onclick=()=>{
+  film.pause();
+  $('mapopen').hidden=true;$('mapclose').hidden=false;
+  mapRoom.appendChild(guide);mapRoom.showModal();
+  $('transparency').hidden=false;
+  $('mapname').textContent=two(index+1)+'　'+labels[index].title;
+  updateView()
+};
+$('mapclose').onclick=()=>mapRoom.close();
+mapRoom.onclose=()=>{
+  homeParent.prepend(guide);
+  $('mapopen').hidden=false;$('mapclose').hidden=true;
+  $('transparency').hidden=!photographic;
+  for(const id of ['pavement','rows','lampSwitch','below'])$(id).setAttribute('aria-pressed','false');
+  $('transparency').setAttribute('aria-pressed','true');
+  $('mapname').textContent='赛段走向';layerVisibility()
+};
+map.addEventListener('wheel',e=>{
+  if(!mapRoom.open)return;
+  e.preventDefault();
+  const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+  const k=within(box[2]*(e.deltaY<0 ? .76 : 1.316),74,whole[2])/box[2];
+  if(box[2]*k>=whole[2]-.5)box=whole.slice();
+  else box=[v.x+(box[0]-v.x)*k,v.y+(box[1]-v.y)*k,box[2]*k,box[3]*k];
+  updateView()
+},{passive:false});
+map.addEventListener('pointermove',e=>{
+  if(!mapRoom.open)return;
+  const v=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+  const [sw,ne]=data.corners;
+  const lng=sw[1]+(v.x+2048)*(ne[1]-sw[1])/4096,lat=sw[0]+(2048-v.y)*(ne[0]-sw[0])/4096;
+  $('locread').textContent=lat.toFixed(6)+' N　'+lng.toFixed(6)+' E　　X '+v.x.toFixed(1)+'　Y '+(-v.y).toFixed(1)+' m';
+});
+function updateView(){
+  box[0]=within(box[0],-950,600);box[1]=within(box[1],-990,550);
+  map.setAttribute('viewBox',box.join(' '));
+  const k=box[2]/whole[2],r=(mapRoom.open ? .64 : 1)*k;
+  const ink=visibleLayer('rows') ? .37 : photographic ? .69 : 1;
+  for(const [id,w] of [['gridline',7],['casing',15],['trackline',8],['coastline',8]]){
+    $(id).setAttribute('stroke-width',w*r*ink);
+    if(w<9&&id!=='trackline')$(id).setAttribute('stroke-dasharray',(12*r)+' '+(8*r))
+  }
+  $('mainlines').querySelectorAll('text').forEach(q=>{q.setAttribute('font-size',q.dataset.size*r);q.setAttribute('stroke-width',6*r)});
+  $('mainlines').querySelectorAll('path').forEach(q=>{q.style.display=k<.59?'none':''});
+  $('mainlines').querySelectorAll('polyline:not([id]),polygon').forEach(q=>{q.style.display=k<.59?'none':''});
+  $('mainlines').querySelectorAll('text').forEach(q=>{q.style.display=k<.59?'none':''});
+  $('lampLayer').querySelectorAll('[data-kind]').forEach(g=>g.setAttribute('transform','translate('+g.dataset.x+' '+g.dataset.y+') scale('+Math.min(r*1.5,2.9)+')'));
+  for(let i=0;i<pins.length;i++)pins[i].setAttribute('transform','translate('+labels[i].xy.join(' ')+') scale('+r+')');
+  for(let [obj,diam] of [[tracker,7.7],[focus,19]]){obj.setAttribute('r',diam*r);obj.setAttribute('stroke-width',3*r)}
+}
+function scale(f){
+  let k=within(box[2]*f,74,whole[2])/box[2];
+  const a=labels[index].xy;
+  if(box[2]*k>=whole[2]-.5){box=whole.slice()}
+  else{box[2]*=k;box[3]*=k;box[0]=a[0]-box[2]/2;box[1]=a[1]-box[3]/2}
+  updateView();
+}
+let initDrag=null,moved=false;
+map.addEventListener('pointerdown',e=>{initDrag=[e.clientX,e.clientY,box[0],box[1]];moved=false});
+map.addEventListener('pointermove',e=>{
+  if(!initDrag||e.buttons===0)return;
+  let dx=initDrag[0]-e.clientX,dy=initDrag[1]-e.clientY;
+  if(Math.hypot(dx,dy)<4)return;
+  moved=true;map.setPointerCapture(e.pointerId);
+  const k=1/map.getScreenCTM().a;
+  box[0]=initDrag[2]+dx*k;box[1]=initDrag[3]+dy*k;
+  updateView();
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])map.addEventListener(ev,()=>{initDrag=null});
+$('plus').onclick=()=>scale(.58);$('minus').onclick=()=>scale(1.7);$('home').onclick=()=>scale(100);
+
+function refreshStill(){
+  const dark=$('view').value==='night',target=$('game');
+  const tag=(dark?'night':'day')+index;
+  if(target.dataset.shot===tag)return;
+  target.dataset.shot=tag;
+  target.src='data:image/jpeg;base64,'+(dark?data.night:data.images)[index];
+  target.alt='BeamNG '+(dark?'夜间':'白天')+'实机画面，'+labels[index].title;
+}
+function setLabel(i){
+  index=within(i,0,labels.length-1);
+  const q=labels[index];
+  $('title').textContent=q.title;
+  $('index').textContent=two(index+1)+' / '+labels.length;
+  $('where').textContent=data.sections[q.part][1]+'　'+clock(q.cam[cam]);
+  $('details').textContent=q.note;
+  $('chain').textContent=index===0?'发车线':(q.s>data.ff?'终点后 '+Math.round(q.s-data.ff)+' m':'参考线 '+(q.s/1000).toFixed(3)+' km');
+  const loc=index===0?data.start:index===39?data.end:q.loc;
+  $('gps').textContent=(index===0||index===39?'计时线　':'')+loc[0].toFixed(6)+' N　'+loc[1].toFixed(6)+' E';
+  if(index===39)$('chain').textContent='飞行终点　'+(data.ff/1000).toFixed(3)+' km';
+  refreshStill();
+  $('expand').textContent=index===34&&data.corner?.top?'弯口对照':index===0&&data.kerb?.left?'路肩对照':'放大';
+  $('positions').value=String(index);
+  $('prev').disabled=!index;$('next').disabled=index===labels.length-1;
+  for(const [j,v] of [...$('sections').children].entries())v.setAttribute('aria-pressed',String(j===q.part));
+  pins.forEach((el,j)=>el.classList.toggle('selected',j===index));
+  focus.setAttribute('cx',q.xy[0]);focus.setAttribute('cy',q.xy[1]);
+  if(box[2]<whole[2]&&!(q.xy[0]>box[0]+20&&q.xy[0]<box[0]+box[2]-20&&q.xy[1]>box[1]+20&&q.xy[1]<box[1]+box[3]-20)){
+    box[0]=q.xy[0]-box[2]/2;box[1]=q.xy[1]-box[3]/2;updateView()
+  }
+}
+const roof=$('roof'),room=$('original'),mode=$('view');
+let moving=!!data.run, roadTime=0, roadRate=1, lastJump=-1;
+function syncRoof(force=false) {
+  if(!moving||pending!==null||roof.readyState<1)return;
+  const t=within(roadTime,0,Math.max(0,roof.duration-.04));
+  $('roadclock').textContent=clock(t);
+  const playing=!(film.paused||film.ended||film.seeking||film.readyState<3||t>=roof.duration-.05);
+  if(!playing&&!roof.paused)roof.pause();
+  const pace=within(roadRate*film.playbackRate,.15,4);
+  if(Math.abs(pace-roof.playbackRate)>.001)roof.playbackRate=pace;
+  const err=Math.abs(roof.currentTime-t);
+  const now=performance.now();
+  if((force||!playing)&&err>.018||(!roof.seeking&&err>.16&&now-lastJump>340)){
+    if(!roof.seeking||force){roof.currentTime=t;lastJump=now}
+  }
+  if(playing&&roof.paused&&!roof.seeking)roof.play().catch(()=>{});
+}
+function setMode(){
+  moving=!!data.run&&mode.value==='drive';
+  if(!moving)refreshStill();
+  $('game').hidden=moving;roof.hidden=!moving;
+  $('roadclock').hidden=!moving;
+  $('expand').title=moving?'放大游戏，按测试车原速播放':'放大游戏截图';
+  if(!moving)roof.pause();
+  else syncRoof(true);
+}
+mode.onchange=setMode;
+roof.onloadedmetadata=()=>syncRoof(true);
+roof.onseeked=()=>syncRoof();
+roof.onerror=()=>{
+  mode.value='still';mode.options[0].disabled=true;
+  mode.options[0].textContent='未找到录像';setMode()
+};
+$('previousCourse').hidden=!data.archive;
+if(data.run){
+  roof.src='ss14_day_run.mp4';mode.value='drive';
+  $('mediaNote').textContent='两边按地标近似同步。放大游戏可按测试车原速播放。经纬度由地标估算。'
+}else{
+  mode.options[0].disabled=true;
+  mode.options[0].hidden=true;
+  mode.value='still';
+}
+setMode();
+function compareViews(title,pics,choices,first){
+  $('bigtitle').textContent=title;
+  const bar=$('cornerTabs').querySelector('.buttons');
+  bar.replaceChildren();
+  function show(id){
+    for(const btn of bar.children){
+      const active=btn.dataset.pic===id;
+      btn.setAttribute('aria-pressed',String(active));
+      if(active)$('large').alt=title+'　'+btn.textContent;
+    }
+    $('large').src=id==='still'?$('game').src:'data:image/jpeg;base64,'+pics[id];
+  }
+  for(const [id,label] of choices){
+    if(id!=='still'&&!pics[id])continue;
+    const btn=document.createElement('button');
+    btn.dataset.pic=id;
+    btn.textContent=label;
+    btn.onclick=()=>show(id);
+    bar.append(btn);
+  }
+  show(first);
+}
+function enlarge(){
+  film.pause();
+  $('large').hidden=moving;room.hidden=!moving;
+  $('bigtitle').textContent=labels[index].title+(moving?'　测试车原速':mode.value==='night'?'　夜间地标':'　白天地标');
+  if(moving){
+    if(!room.getAttribute('src'))room.src='ss14_day_run.mp4';
+    room.currentTime=roadTime
+  }else $('large').src=$('game').src;
+  const atCorner=index===34&&!moving&&data.corner?.top;
+  const atStart=index===0&&!moving&&data.kerb?.left;
+  $('cornerTabs').hidden=!(atCorner||atStart);
+  if(atCorner){
+    compareViews('坡顶左回头弯',data.corner,[['top','正俯视'],['wide','岔口全景'],['before','修改前'],['after','修改后'],['still','入弯'],['exit','出弯']],'top');
+  }else if(atStart){
+    compareViews('Sky Hall 发车线路肩',data.kerb,[['before','修改前'],['still','修改后'],['left','左侧近景'],['left2','左侧前方'],['right','右侧近景'],['right2','右侧前方']],'left');
+  }else $('large').alt=$('game').alt;
+  $('zoom').showModal()
+}
+$('zoom').onclose=()=>room.pause();
+film.addEventListener('waiting',()=>roof.pause());
+film.addEventListener('seeking',()=>roof.pause());
+film.addEventListener('playing',()=>syncRoof(true));
+film.addEventListener('ratechange',()=>syncRoof());
+function sync(){
+  if(pending!==null)return;
+  const t=film.currentTime, get=a=>a.cam[cam];
+  $('clock').textContent=clock(t);
+  const i=nearest(t,get);
+  if(automatic&&index!==i)setLabel(i);
+  let j=within(labels.findLastIndex(q=>get(q)<=t),0,labels.length-2);
+  let u=labels[j],v=labels[j+1],a=within((t-get(u))/(get(v)-get(u)),0,1);
+  position(u.s+(v.s-u.s)*a);
+  if(data.run){
+    const delta=data.run[j+1]-data.run[j];
+    roadRate=delta/(get(v)-get(u));
+    roadTime=data.run[j]+delta*a;
+    syncRoof();
+  }
+}
+function seek(t){
+  pending=Math.max(t,0);
+  if(film.readyState<1||!Number.isFinite(film.duration))return;
+  const next=Math.min(pending,film.duration-.03);
+  pending=null;film.currentTime=next;$('clock').textContent=clock(next)
+}
+function go(i){
+  film.pause();
+  setLabel(i);const q=labels[index];position(q.s);seek(q.cam[cam]);
+}
+function change(i){
+  cam=i;film.pause();$('camera').value=String(cam);
+  $('nofile').hidden=true;
+  setLabel(index);position(labels[index].s);
+  pending=labels[index].cam[cam];$('clock').textContent=clock(pending);
+  film.src=data.files[cam];film.load()
+}
+function toggle(){
+  if(film.paused)film.play().catch(()=>{});else film.pause()
+}
+function step(s){
+  film.pause();seek(film.currentTime+s)
+}
+function animate(){
+  sync();
+  if(!film.paused)followFrame=requestAnimationFrame(animate)
+}
+film.addEventListener('loadedmetadata',()=>{film.playbackRate=+$('speed').value;if(pending!==null)seek(pending)});
+film.addEventListener('play',()=>{$('play').textContent='暂停';cancelAnimationFrame(followFrame);animate()});
+film.addEventListener('pause',()=>{$('play').textContent='播放';cancelAnimationFrame(followFrame);roof.pause();sync()});
+film.addEventListener('seeked',()=>{sync();syncRoof(true)});
+film.addEventListener('timeupdate',sync);
+film.addEventListener('error',()=>{$('nofile').hidden=false});
+$('play').onclick=toggle;$('speed').onchange=e=>film.playbackRate=+e.target.value;
+$('reset').onclick=()=>go(index);
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);
+$('back').onclick=()=>step(-.2);$('fwd').onclick=()=>step(.2);
+$('follow').onclick=()=>{automatic=!automatic;$('follow').setAttribute('aria-pressed',String(automatic));if(automatic)sync()};
+$('game').onclick=roof.onclick=$('expand').onclick=enlarge;
+$('large').onclick=$('close').onclick=()=>$('zoom').close();
+const slope=$('slope'),bounce=$('bounce'),probe=$('probe'),trace=$('trace'),slowmo=$('slowmo'),range=$('sample');
+let test=null,cursor=null,tickId,watch=0;
+const xAt=t=>42+528*(t+.86)/2.26;
+function tracePlot(){
+  const line=(P,c,w=1.4,opt={})=>path(P,c,w,opt,trace);
+  const write=(x,y,label,left=true)=>text(x,y,label,13,'#3e5350',500,trace).setAttribute('text-anchor',left?'end':'middle');
+  const top=a=>102-7.4*a,bottom=a=>241-2.8*a;
+  trace.replaceChildren();
+  svg('rect',{x:42,y:13,width:528,height:106,rx:3,fill:'#fafbf7'},trace);
+  svg('rect',{x:42,y:128,width:528,height:113,rx:3,fill:'#fafbf7'},trace);
+  for(const [part,a,b] of test.impact){
+    svg('rect',{x:xAt(a),y:13,width:Math.max(1,xAt(b)-xAt(a)),height:228,fill:'#f3c598',opacity:.57},trace);
+  }
+  for(const t of [-.8,-.6,-.4,-.2,0,.2,.4,.6,.8,1,1.2,1.4]){
+    line([[xAt(t),13],[xAt(t),241]],t===0?'#859896':'#d4deda',1);
+    write(xAt(t),263,t===0?'0 s':t.toFixed(1),false)
+  }
+  for(const n of [0,5,10]){const y=top(n);line([[42,y],[570,y]],'#cbd8d5',1);write(34,y+4,n+'°')}
+  for(const n of [0,10,20,30]){const y=bottom(n);line([[42,y],[570,y]],'#cbd8d5',1);write(34,y+4,n)}
+  write(34,145,'kN');
+  for(const [k,c] of [[2,'#34495b'],[3,'#0d7362'],[4,'#c04722']])
+    line(test.rows.map(row=>[xAt(row[0]),k===2?top(row[k]):bottom(row[k])]),c,2.1);
+  cursor=svg('g',{},trace);
+  svg('line',{x1:0,x2:0,y1:9,y2:247,stroke:'#182928','stroke-width':1.6},cursor);
+  for(const c of ['#34495b','#0d7362','#c04722'])dot([0,0],4.1,c,'#fff',1.4,cursor)
+}
+function probeValue(i,seek=true){
+  i=within(Math.round(i),0,test.rows.length-1);
+  range.value=i;
+  const [t,v,p,f,r]=test.rows[i];
+  cursor.setAttribute('transform','translate('+xAt(t)+' 0)');
+  [102-7.4*p,241-2.8*f,241-2.8*r].forEach((v,k)=>cursor.children[k+1].setAttribute('cy',v));
+  $('counts').innerHTML=[['时间',t.toFixed(3),'s'],['车速',v.toFixed(1),'km/h'],['俯仰',p.toFixed(1),'°'],['前轴',f.toFixed(1),'kN'],['后轴',r.toFixed(1),'kN']]
+    .map(a=>'<span>'+a[0]+' <b>'+a[1]+'</b> '+a[2]+'</span>').join('');
+  let touched=test.impact.filter(([k,a,b])=>t>=a-.5/test.hz&&t<=b+.5/test.hz).map(a=>a[0]);
+  $('contact').textContent=touched.length?touched.join('、')+'触地':'当前采样未记录到车身触地';
+  if(seek&&test.clip!==null)slowmo.currentTime=(test.clip+t)*test.rate;
+}
+function showAt(t,seek=true){
+  probeValue((t-test.rows[0][0])*test.hz,seek)
+}
+function stopProbe(){
+  cancelAnimationFrame(tickId);
+  slowmo.pause();watch=0;$('slow').textContent='慢放 0.25×';
+}
+function runProbe(){
+  if(watch){stopProbe();return}
+  if(+range.value>=test.rows.length-2)probeValue(0);
+  const t0=test.rows[+range.value][0];
+  watch=performance.now();$('slow').textContent='暂停';
+  if(test.clip!==null){slowmo.playbackRate=.25*test.rate;slowmo.play().catch(()=>stopProbe())}
+  function next(){
+    if(!watch)return;
+    let t=test.clip===null?t0+(performance.now()-watch)*.00025:slowmo.currentTime/test.rate-test.clip;
+    if(t>=test.rows.at(-1)[0]){stopProbe();probeValue(test.rows.length-1);return}
+    showAt(t,false);tickId=requestAnimationFrame(next)
+  }
+  next()
+}
+function selectProbe(){
+  stopProbe();test=data.tests[+probe.value];
+  const recorded=test.clip!==null;
+  $('studyCar').textContent=test.config;
+  $('tap').disabled=!test.impact.length;
+  $('damageWhen').hidden=test.onset==null;
+  if(recorded&&slowmo.getAttribute('src')!==test.file)slowmo.src=test.file;
+  $('sloframe').hidden=!recorded;
+  $('rdata').classList.toggle('single',!recorded);
+  range.max=test.rows.length-1;
+  tracePlot();
+  const load=Math.max(...test.rows.map(row=>row[4])).toFixed(1);
+  const gap=test.gap?'两只后轮合计轮荷低于 2 N 的最长一段为 '+test.gap.toFixed(3)+' s。':'两只后轮没有同时卸载到合计 2 N 以下。';
+  const damage=test.damage>0?'游戏损伤读数增加 '+test.damage.toFixed(2)+'，含耗散能量。':'游戏损伤读数没有增加。';
+  const events=test.events?'记录到 '+test.events+' 次梁变形或断裂事件。':'未记录到梁变形或断裂。';
+  $('result').textContent='后轴峰值 '+load+' kN。'+gap+damage+events;
+  $('sampling').textContent=(recorded?(test.rate===1?'车顶录像按实测车身姿态生成。':'在游戏里从河侧拍摄，按四分之一速度回放。'):'这趟测试只显示测量数据。')+
+      '每秒采样 '+test.hz+' 次。'+(test.impact.length?'橙色表示触地。'+test.impact.map(a=>a[0]+' '+a[1].toFixed(3)+'–'+a[2].toFixed(3)+' s').join('，')+'。':'这段未记录到车身触地。');
+  showAt(-.42)
+}
+if(data.tests){
+  data.tests.forEach((s,i)=>probe.add(new Option(s.car+'　'+s.what+'  '+s.speed.toFixed(1)+' km/h',i)));
+  slope.onclick=()=>{film.pause();selectProbe();bounce.showModal()};
+  probe.onchange=selectProbe;
+  $('peakLoad').onclick=()=>{stopProbe();probeValue(test.rows.reduce((p,r,i)=>r[4]>test.rows[p][4]?i:p,0))};
+  $('tap').onclick=()=>{stopProbe();showAt(test.impact[0][1])};
+  $('damageWhen').onclick=()=>{stopProbe();showAt(test.onset)};
+  range.oninput=()=>{stopProbe();probeValue(+range.value)};
+  function slide(e){
+    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(trace.getScreenCTM().inverse());
+    stopProbe();showAt((pt.x-42)/528*2.26-.86)
+  }
+  trace.onpointerdown=e=>{trace.setPointerCapture(e.pointerId);slide(e)};
+  trace.onpointermove=e=>{if(trace.hasPointerCapture(e.pointerId))slide(e)};
+  $('slow').onclick=runProbe;
+  $('endProbe').onclick=()=>bounce.close();
+  bounce.onclose=stopProbe;
+  $('jumpToe').onclick=()=>{bounce.close();go(32)}
+}else slope.hidden=true;
+
+const swing=$('swing'),pair=$('pair'),angle=$('angle'),moviePlay=$('moviePlay');
+pair.hidden=!data.cues;
+if(data.cues){
+  const {fps,onboard}=data.cues,ref=$('refPair'),sim=$('simPair');
+  const virtualAngle=$('virtualAngle'),models=[data.cues.game,...(data.cues.others||[])];
+  let game=models[0];
+  for(const [n,item] of models.entries()){
+    const row=data.tests.find(t=>t.tag===item.tag)||data.tests[0];
+    virtualAngle.add(new Option(row.car+(n===0?'　':' 首版　')+row.speed.toFixed(1)+' km/h',n))
+  }
+  const slider=$('framePick'),signals=$('signals');
+  let selected,frame=0,running=false,raf,needle,version=0;
+  const X=n=>40+920*(n+26)/68;
+  function signalPlot(){
+    signals.replaceChildren();
+    const line=(coords,c,w=1.4,l={})=>path(coords,c,w,l,signals);
+    for(const [y,item,label,col] of [[35,selected,'实车','#126a62'],[89,game,'游戏','#c4471e']]){
+      const curve=item.motion.filter(([f])=>f>=-26&&f<=42);
+      const m=Math.max(...curve.map(([d,v])=>Math.abs(v)));
+      const Y=q=>y-27*q/m;
+      svg('rect',{x:40,y:y-31,width:920,height:51,fill:'#fff',rx:3},signals);
+      svg('rect',{x:X(0),y:y-31,width:X(item.gap)-X(0),height:51,fill:col,opacity:.09},signals);
+      line([[40,y],[960,y]],'#baccc9',1);
+      text(1,y+2,label,15,col,630,signals);
+      line(curve.map(([i,z])=>[X(i),Y(z)]),col,2.5);
+      for(const f of [0,item.gap])dot([X(f),Y(curve.find(a=>a[0]===f)[1])],5,col,'white',1.5,signals);
+    }
+    needle=line([[0,2],[0,114]],'#122423',1.7,{'stroke-dasharray':'4 3'});
+  }
+  function mark(v,o){return (o.start+v+.25)/fps}
+  function stamp(n){return (n>0?'+':'')+n}
+  function frameTime(n){return (n>0?'+':'')+(n/fps).toFixed(3)+' s'}
+  function show(n,seek=true){
+    frame=within(Math.round(n),-26,42);slider.value=frame;
+    $('offset').textContent=stamp(frame)+' 帧　'+frameTime(frame);
+    $('refTime').textContent=clock((selected.start+frame)/fps);
+    $('simTime').textContent=clock((game.start+frame)/fps);
+    needle.setAttribute('transform','translate('+X(frame)+' 0)');
+    $('decFrame').disabled=frame===-26;
+    $('incFrame').disabled=frame===42;
+    if(seek){
+      ref.currentTime=mark(frame,selected);sim.currentTime=mark(frame,game);
+    }
+  }
+  function pause(){
+    version++;running=false;cancelAnimationFrame(raf);
+    ref.pause();sim.pause();moviePlay.textContent='慢放 0.25×'
+  }
+  function choose(n){pause();show(n)}
+  function loadReference(){
+    pause();$('pairFail').hidden=true;
+    selected=onboard.find(r=>r.camera===+angle.value);
+    game=models[+virtualAngle.value];
+    $('showLoad').hidden=!data.tests.some(r=>r.tag===game.tag&&r.clip!==null);
+    for(const [id,a] of [['refCount',selected],['simCount',game]]){
+      $(id).textContent=a.gap+' 帧　'+(a.gap/fps).toFixed(3)+' s';
+    }
+    const file=data.files[selected.camera];
+    if(ref.getAttribute('src')!==file)ref.src=file;
+    const gameFile=game.file||'ss14_day_run.mp4';
+    if(sim.getAttribute('src')!==gameFile)sim.src=gameFile;
+    signalPlot();show(frame);
+  }
+  function tick(){
+    if(!running)return;
+    const f=ref.currentTime*fps-selected.start;
+    const d=sim.currentTime*fps-game.start;
+    if(f>=42){choose(42);return}
+    if(Math.abs(f-d)>1.5&&!sim.seeking)sim.currentTime=mark(Math.floor(f),game);
+    show(Math.floor(f),false);raf=requestAnimationFrame(tick);
+  }
+  moviePlay.onclick=async()=>{
+    if(running){choose(frame);return}
+    if(frame===42)show(-26);
+    const id=++version;
+    running=true;moviePlay.textContent='暂停';
+    ref.playbackRate=sim.playbackRate=.25;
+    try{
+      await Promise.all([ref.play(),sim.play()]);
+      if(version===id)tick()
+    }catch(e){if(version===id){pause();$('pairFail').hidden=false}}
+  };
+  for(const {camera} of onboard)angle.add(new Option(data.cameras[camera],camera));
+  ref.onloadedmetadata=()=>{ref.currentTime=mark(frame,selected)};
+  sim.onloadedmetadata=()=>{sim.currentTime=mark(frame,game)};
+  ref.onerror=sim.onerror=()=>{pause();$('pairFail').hidden=false};
+  pair.onclick=()=>{
+    stopProbe();frame=-13;
+    angle.value=String([1,3,5,6][cam>>1]);
+    virtualAngle.value=String(Math.max(0,models.findIndex(q=>q.car===test.car)));
+    loadReference();swing.showModal();
+  };
+  angle.onchange=virtualAngle.onchange=loadReference;
+  slider.oninput=()=>choose(+slider.value);
+  $('swingClose').onclick=()=>swing.close();
+  $('showLoad').onclick=()=>{
+    pause();
+    const sel=data.tests.findIndex(r=>r.tag===game.tag&&r.clip!==null);
+    if(sel<0)return;
+    const instant=(game.start+frame)/fps-game.clip;
+    swing.close();
+    probe.value=String(sel);
+    selectProbe();showAt(instant)
+  };
+  swing.onclose=pause;
+  swing.onkeydown=e=>{
+    if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowLeft')choose(frame-1);
+    else if(e.key==='ArrowRight')choose(frame+1);
+    else return;
+    e.preventDefault();
+  };
+  $('decFrame').onclick=()=>choose(frame-1);
+  $('incFrame').onclick=()=>choose(frame+1);
+  $('impact').onclick=()=>choose(0);
+  $('refDrop').onclick=()=>choose(selected.gap);
+  $('simDrop').onclick=()=>choose(game.gap);
+  function slide(e){
+    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(signals.getScreenCTM().inverse());
+    choose((pt.x-40)/920*68-26)
+  }
+  signals.onpointerdown=e=>{signals.setPointerCapture(e.pointerId);slide(e)};
+  signals.onpointermove=e=>{if(signals.hasPointerCapture(e.pointerId))slide(e)};
+}
+
+const profileRoom=$('profileRoom'),profileOpen=$('profileOpen');
+if(data.trace?.points?.length){
+  const tab=$('traceOpen'),study=$('traceStudy'),sheet=$('mainProfile'),chart=$('traceChart');
+  const movie=$('traceVideo'),view=$('traceCamera'),slider=$('traceSlide'),P=data.trace.points;
+  const last=P.length-1,limit=P[last][0];
+  const X=d=>55+545*d/limit,Y=z=>31-z*4;
+  tab.hidden=false;
+  slider.max=last;slider.value=last;
+  $('traceDistance').textContent='沿赛道参考线 '+limit.toFixed(1)+' m';
+  for(let h=0;h>=-50;h-=10){
+    path([[55,Y(h)],[600,Y(h)]],'#c1cec7',1,{},chart);
+    text(42,Y(h)+5,h||'0',16,'#3a534f',520,chart).setAttribute('text-anchor','end')
+  }
+  text(18,16,'cm',15,'#3a534f',560,chart);
+  for(const d of [0,5,10,15,20,25]){
+    text(X(d),255,d+' m',16,'#3a534f',520,chart).setAttribute('text-anchor','middle')
+  }
+  const series=[[2,'旧版','#99471c'],[4,'地形','#606883'],[3,'新版','#087566']];
+  const marker=svg('g',{},chart);
+  for(const [k,title,color] of series){
+    path(P.map(row=>[X(row[0]),Y(row[k])]),color,k===3?4:2.8,k===4?{'stroke-dasharray':'6 6'}:{},chart);
+    const key=document.createElement('span');key.id='height'+k;key.style.borderColor=color;
+    $('traceKey').appendChild(key)
+  }
+  function syncTrace(){
+    const i=+slider.value,row=P[i],x=X(row[0]),t=data.trace.cameras[i][+view.value];
+    marker.replaceChildren();chart.appendChild(marker);
+    path([[x,17],[x,234]],'#193237',1.5,{},marker);
+    for(const [k,title,color] of series){
+      dot([x,Y(row[k])],5,color,'white',1.5,marker);
+      $('height'+k).textContent=title+'　'+row[k].toFixed(1)+' cm'
+    }
+    $('traceClock').textContent=clock(t);
+    $('traceMark').textContent=row[0].toFixed(1)+' m　新版纵坡 '+row[5].toFixed(2)+'%';
+    $('traceCrossfall').textContent='新版横坡 '+row[6].toFixed(2)+'%';
+    slider.setAttribute('aria-valuetext',$('traceMark').textContent);
+    if(movie.getAttribute('src')!==data.files[+view.value]){
+      movie.src=data.files[+view.value];movie.preload='auto';movie.load()
+    }
+    if(movie.readyState>=1)movie.currentTime=t
+  }
+  function inspectTrace(show){
+    sheet.hidden=show;study.hidden=!show;tab.setAttribute('aria-pressed',show);
+    tab.textContent=show?'回到全段':'绕桶出口高差';
+    if(show){slider.value=last;syncTrace()}
+    else movie.pause()
+  }
+  function move(e){
+    const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());
+    const target=within((local.x-55)/545,0,1)*limit;
+    slider.value=P.reduce((a,b,i)=>Math.abs(b[0]-target)<Math.abs(P[a][0]-target)?i:a,0);
+    syncTrace()
+  }
+  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);move(e)};
+  chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))move(e)};
+  view.onchange=slider.oninput=movie.onloadedmetadata=syncTrace;
+  $('traceZero').onclick=()=>{slider.value=0;syncTrace()};
+  $('traceLow').onclick=()=>{slider.value=last;syncTrace()};
+  tab.onclick=()=>inspectTrace(study.hidden);
+  profileRoom.addEventListener('close',()=>inspectTrace(false));
+  $('traceWatch').onclick=()=>{
+    const k=+view.value,stamp=data.trace.cameras[+slider.value][k];
+    profileRoom.close();
+    mode.value='night';setMode();setLabel(24);change(k);seek(stamp)
+  }
+}
+profileOpen.hidden=!data.profiles;
+if(data.profiles){
+  const chart=$('surfacePlot'),strip=data.profiles.strips,C=strip[1],bar=$('metricSlide'),input=$('metricS'),span=$('metricSpan');
+  const colors=['#13776c','#263853','#c7471a'];
+  const names=['左侧','中线','右侧'];
+  const all=strip.flat(),low=all.reduce((a,b)=>a[3]<b[3]?a:b),high=all.reduce((a,b)=>a[3]>b[3]?a:b);
+  let lo=0,hi=0,n=0;
+  bar.max=C.length-1;input.max=data.ff;
+  $('statLine').innerHTML='<span>共 <b>'+data.profiles.n.toLocaleString('zh-CN')+'</b> 处</span><span>99% 的起伏不超过 <b>'+data.profiles.p99.toFixed(2)+' mm</b></span><span>最大 <b>'+data.profiles.maximum.toFixed(2)+' mm</b></span>';
+  const find=x=>{
+    let i=0,j=C.length-1;
+    while(j>i+1){let k=(i+j)>>1;if(C[k][0]<x)i=k;else j=k}
+    return Math.abs(C[i][0]-x)<=Math.abs(C[j][0]-x)?i:j
+  };
+  const S=v=>(v>0?'+':'')+v.toFixed(2);
+  function drawWindow(change=true){
+    const centre=C[n][0],w=(+span.value||data.ff);
+    if(change){lo=within(centre-.5*w,0,data.ff-w);hi=lo+w}
+    const X=x=>53+867*(x-lo)/(hi-lo);
+    const from=find(lo),to=find(hi);
+    const slices=strip.map(a=>a.slice(from,to+1)),heights=slices.flat().map(a=>a[1]);
+    const mn=Math.min(...heights),mx=Math.max(...heights),pad=Math.max(34,(mx-mn)*.09);
+    const top=mx+pad,bottom=mn-pad;
+    const H=z=>138-116*(z-bottom)/(top-bottom);
+    const D=d=>228-d*9;
+    const tx=(x,y,label,anchor='end',fill='#425451',size=13)=>{
+      const e=text(x,y,label,size,fill,480,chart);e.setAttribute('text-anchor',anchor);return e
+    };
+    const base=(a,b,c,d,col='#cad7d4')=>path([[a,b],[c,d]],col,1,{},chart);
+    chart.replaceChildren();
+    for(const y of [18,166])svg('rect',{x:53,y,width:867,height:123,fill:'#fff',rx:3},chart);
+    const rise=w<=120&&data.profiles.rises.find(r=>r.start>=lo&&r.end<=hi);
+    $('riseNote').hidden=!rise;
+    if(rise){
+      svg('rect',{x:X(rise.start),y:18,width:X(rise.end)-X(rise.start),height:123,fill:'#e1efdc'},chart);
+      $('riseNote').textContent=rise.name+'　'+clock(rise.clock).slice(0,5)+'　浅绿色范围长 '+(rise.end-rise.start).toFixed(1)+' m，游戏中线'+(rise.rise<0?'下降':'上升')+' '+Math.abs(rise.rise*100).toFixed(1)+' cm。左侧时间取自 i20 N 车顶。实际高差为估算值。';
+    }
+    for(const x of [0,.25,.5,.75,1]){
+      const a=lo+x*w;
+      base(X(a),18,X(a),290);
+      tx(X(a),310,a.toFixed(1)+' m',x===0?'start':x===1?'end':'middle');
+    }
+    for(const x of [.1,.5,.9]){
+      const z=bottom+x*(top-bottom);
+      base(53,H(z),920,H(z));tx(48,H(z)+4,(z/1000).toFixed(2));
+    }
+    for(const d of [-5,0,5]){
+      base(53,D(d),920,D(d),d===0?'#91a4a3':'#cad7d4');tx(48,D(d)+4,Math.abs(d)===0?'0':(d>0?'+':'')+d)
+    }
+    tx(10,13,'高程  m','start');tx(10,159,'1 m 内起伏  mm','start');
+    for(let j of [0,2,1]){
+      let a=slices[j];
+      path(a.map(v=>[X(v[0]),H(v[1])]),colors[j],1.8,{opacity:.9},chart);
+      path(a.map(v=>[X(v[0]),D(v[3])]),colors[j],1.6,{opacity:.85},chart);
+    }
+    const p=X(centre);base(p,17,p,290,'#102c2c');
+    for(let j of [0,2,1]){
+      const a=strip[j][n];
+      for(let y of [H(a[1]),D(a[3])])dot([p,y],4,colors[j],'white',1,chart);
+    }
+    bar.value=n;input.value=centre.toFixed(1);
+    $('metricLine').innerHTML='<span>中线高程 <b>'+(C[n][1]/1000).toFixed(3)+' m</b></span><span>纵坡 <b>'+S(C[n][2])+'%</b></span>'+
+      strip.map((v,j)=>'<span><i style="background:'+colors[j]+'"></i>'+names[j]+' <b>'+S(v[n][3])+' mm</b></span>').join('');
+  }
+  const show=x=>{n=find(x);drawWindow()};
+  profileOpen.onclick=()=>{film.pause();show(currentStation);profileRoom.showModal()};
+  $('profileClose').onclick=()=>profileRoom.close();
+  $('metricHere').onclick=()=>show(currentStation);
+  for(const [id,k,w] of [['metricSouth',0,'25'],['metricNorth',1,'50'],['metricExit',2,'50'],['metricRiver',3,'50']]){
+    $(id).onclick=()=>{const r=data.profiles.rises[k];span.value=w;show((r.start+r.end)/2)}
+  }
+  $('metricToe').onclick=()=>show(low[0]);$('metricTop').onclick=()=>show(high[0]);
+  $('metricWatch').onclick=()=>{
+    profileRoom.close();
+    const r=data.profiles.rises.find(a=>C[n][0]>=a.start&&C[n][0]<=a.end);
+    if(r)jumpAt(r.landmark,r.clock);
+    else go(nearest(C[n][0],q=>q.s))
+  };
+  input.onchange=()=>show(+input.value);
+  bar.oninput=()=>{n=+bar.value;drawWindow()};
+  span.onchange=()=>drawWindow();
+  function traceAt(e){
+    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(chart.getScreenCTM().inverse());
+    n=find(lo+(hi-lo)*within((p.x-53)/867,0,1));drawWindow(false)
+  }
+  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);traceAt(e)};
+  chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))traceAt(e)};
+}
+
+const timingRoom=$('timingRoom'), plan=$('timingPlan'), shift=$('markShift');
+let endpoint=0,planScale,planX,planProbe,planNeedle;
+const comparisons=[0,0];
+function planDraw(){
+  const d=data.timing[endpoint],isStart=endpoint===0;
+  const m=planScale=isStart?20:17.6,x0=planX=isStart?430:279,y0=218;
+  const X=u=>x0+m*u,Y=v=>y0-m*v,toPx=([x,y])=>[X(x),Y(y)];
+  const on=visibleLayer('photoPlan');
+  plan.replaceChildren();
+  const group=svg('g',{},plan);
+  const src=data.ortho[0];
+  if(on&&src){
+    const [x,y,width,height,png]=src,[tx,ty]=d.axis,[ox,oy]=d.origin;
+    const transform=[m*tx,m*ty,-m*ty,m*tx,x0-m*(tx*ox+ty*oy),y0-m*(ty*ox-tx*oy)];
+    svg('image',{x,y,width,height,href:'data:image/png;base64,'+png,transform:'matrix('+transform.join(' ')+')',preserveAspectRatio:'none'},group);
+    svg('rect',{width:1000,height:429,fill:'#1b332c',opacity:.21},group);
+  }
+  const g=svg('g',{opacity:on ? .39 : 1},plan);
+  const fill=(x,y,w,h,c,p=g,r=0)=>svg('rect',{x:X(x-w/2),y:Y(y+h/2),width:w*m,height:h*m,fill:c,rx:r},p);
+  const stroke=(pts,c,w,attr={},p=g)=>path(pts.map(toPx),c,w,attr,p);
+  const note=(x,y,s,sz=17,colour='#193732',anchor='middle',weight=650)=>{
+    const t=text(x,y,s,sz,colour,weight,plan);
+    t.setAttribute('text-anchor',anchor);
+    t.setAttribute('paint-order','stroke');
+    t.setAttribute('stroke',on?'#f6f7ec':'#e6ece6');t.setAttribute('stroke-width',on?5.4:4.5);
+    t.setAttribute('stroke-linejoin','round');return t
+  };
+  const guide=(pos,x,y,label,c='#183f39',align='middle')=>{
+    const [u,v]=toPx(pos);
+    const points=[[u,v],[u,(y+v)/2],[x,y+(v>y?6:-18)]];
+    path(points,on?'#f0f4e9':'#e8eee7',4,{},plan);
+    path(points,c,1.4,{},plan);dot([u,v],3.2,c,'#fff',1.2,plan);
+    note(x,y,label,17,c,align)
+  };
+  const lane=[...d.sides[0],...d.sides[1].slice().reverse()].map(toPx);
+  if(isStart){
+    for(const s of [-1,1]){
+      stroke(d.sides[s>0?1:0].map(([x,y])=>[x,y+2.1*s]),'#d3dad4',4.2*m);
+      stroke(d.sides[s>0?1:0].map(([x,y])=>[x,y+.31*s]),s>0?'#70503d':'#ffffff',4)
+    }
+  }else{
+    for(const s of [-1,1]){
+      fill(9,6.34*s,62,4.18,'#d2d8d3');
+      fill(9,4.35*s,62,.24,'#819292');
+      fill(9,8.2*s,62,.11,'#93a4a2')
+    }
+  }
+  svg('polygon',{points:lane.map(a=>a.join(',')).join(' '),fill:'#4d5c5c'},g);
+  if(isStart){
+    stroke(d.mid,'#b3beb9',2.6,{'stroke-dasharray':'94 102'});
+    for(const s of [-1,1])stroke(d.sides[s>0?1:0].map(([x,y])=>[x,y-.39*s]),'#e2e7de',2.5);
+    // Stair runs and the top landing face the same way as the level.
+    function stair(a,b,y){
+      fill((a+b)/2,y,b-a,1.88,'#abbab7');
+      for(let u=a+.06;u<b;u+=.326)stroke([[u,y-.89],[u,y+.89]],'#eff3ed',2);
+      for(let side of [-1,1])stroke([[a,y+side*.94],[b,y+side*.94]],'#728d89',2)
+    }
+    stair(-10.24,.21,-6.02);stair(2.57,13.02,-6.02);
+    stair(2.57,8.74,6.58);stair(1.85,8.76,8.74);
+    fill(9.74,7.63,2.2,4.29,'#b1bfbd');
+    fill(...d.tower,2.48,14.95,'#b5cdcb').setAttribute('opacity',.58);
+    for(let x of [.20,2.58])stroke([[x,-7.2],[x,7.8]],'#f8fcfa',3.4);
+    for(const [x,y] of d.posts){
+      fill(x,y,.98,.92,'#546b67');
+      dot(toPx([x,y]),.288*m,'#f4f6f2','#193732',1.4,g)
+    }
+    const [a,b]=d.tent;fill(a,b,2.22,1.94,'#fbfdfc',g,2);
+    for(const sign of [-1,1])stroke([[a-1.1,b-.93*sign],[a+1.1,b+.93*sign]],'#bcc9c8',1);
+    stroke(d.sensors,'#f3e1ac',1.3,{'stroke-dasharray':'3 5'});
+    for(const pt of d.sensors)fill(...pt,.28,.23,'#202c28',g,1);
+    fill(...d.light,.34,.77,'#102724',plan,2);
+    for(const y of [-.22,0,.22])dot(toPx([d.light[0],d.light[1]+y]),1.55,'#f7aa43','none',0,plan);
+    guide(d.tent,227,394,'计时棚');
+    guide(d.boards[0],248,57,'红色发车牌');
+    guide(d.posts[0],510,38,'天桥柱中心');
+    guide(d.light,741,383,'发车灯');
+    guide([d.tower[0],-5.18],538,405,'过街天桥');
+    note(24,44,'Sky Hall 一侧',17,'#395b56','start');
+    note(24,404,'学校一侧',17,'#395b56','start');
+  }else{
+    for(const s of [-1,1]){
+      stroke([[-27,s*.202],[48,s*.202]],'#f0ae45',2.6);
+      for(const a of [.37,3.53])stroke([[-27,s*a],[48,s*a]],'#e7e7d9',2)
+    }
+    fill(-2,0,.19,8.45,'#1d2c2c');
+    stroke([[-2,-12],[-2,12]],'#31534f',1.35,{'stroke-dasharray':'7 5'});
+    for(const [x,y] of d.posts){
+      fill(x,y,3.56,4.7,'#92a49e',g,26);
+      fill(x,y,2.5,3.85,'#b3c0ba',g,21);
+    }
+    for(let k=-8;k<=22;k++){
+      let u=k*1.5;
+      if(Math.abs(u)<2.2)continue;
+      fill(u,.12,1.44,.32,k%2===0?'#e16341':'#f1f1e8',g,1)
+    }
+    const [fx,fy]=toPx(d.fifty);
+    const speedMark=text(fx,fy+5,'50',24,'#f6b34a',720,g);
+    speedMark.setAttribute('text-anchor','middle');
+    speedMark.setAttribute('transform','translate('+fx+' '+fy+') rotate(-90) scale(1 2.5) translate('+-fx+' '+-fy+')');
+    const dimY=103;
+    path([[x0,dimY+7],[x0,dimY],[fx,dimY],[fx,dimY+7]],'#163d3b',1.8,{},plan);
+    note((x0+fx)/2,dimY+5,'27 m',18);
+    guide([-2,-4.23],145,381,'中墩伸缩缝');
+    guide([d.fifty[0],3.4],840,75,'本车道「50」中心');
+    guide([0,4.01],335,50,'红旗牌');
+    note(28,59,'上游侧',17,'#395b56','start');
+    note(961,378,'向体育场',17,'#395b56','end')
+  }
+  const yTop=isStart?Y(3.26):Y(4.01),yBottom=isStart?Y(-.28):Y(.37);
+  path([[x0,yTop],[x0,yBottom]],'#fff7e7',6,{},plan);
+  path([[x0,yTop],[x0,yBottom]],'#f06434',3.8,{},plan);
+  for(const p of d.boards)dot(toPx(p),7.1,'#d44122','#fff',2,plan);
+  // Travel arrow. The road runs from left to right in both diagrams.
+  const ay=Y(isStart?1.63:2.1);
+  for(const x of [58,872]){
+    path([[x,ay],[x+73,ay]],'#fff',2.6,{},plan);
+    path([[x+61,ay-7],[x+73,ay],[x+61,ay+7]],'#fff',2.6,{},plan)
+  }
+  note(x0+15,isStart?Y(4.52):Y(-2.6),isStart?'发车线':'飞行终点',17,'#972c13','start',730);
+  const length=5*m,sx=isStart?854:435,sy=397;
+  path([[sx,sy-8],[sx,sy],[sx+length,sy],[sx+length,sy-8]],on?'white':'#31524f',2.5,{},plan);
+  note(sx+length/2,sy-10,'5 m',15);
+  const compass=svg('g',{transform:'translate(948 56) rotate('+d.angle+')'},plan);
+  svg('path',{d:'M0 -20 L-7 4 L0 0 L7 4 Z',fill:'#153e36',stroke:'#ecf3ee','stroke-width':1.3},compass);
+  note(948,79,'N',14);
+  planProbe=svg('g',{},plan);
+  path([[0,yTop-8],[0,yBottom+8]],'#fbfff9',6.4,{},planProbe);
+  path([[0,yTop-8],[0,yBottom+8]],'#08776c',3.5,{'stroke-dasharray':'5 4'},planProbe);
+  for(const y of [yTop-8,yBottom+8])dot([0,y],4,'#08776c','#fff',1.3,planProbe);
+  planNeedle=svg('path',{d:'M-6 -8 L6 -8 L0 0 Z',fill:'#08776c'},planProbe);
+  planNeedle.setAttribute('transform','translate(0 '+(yTop-7)+')');
+  planValue()
+}
+function planValue(){
+  const d=data.timing[endpoint],n=+shift.value,entry=d.cursor[100+n];
+  comparisons[endpoint]=n;
+  const [u,a,b,v]=entry,delta=u-d.posts[0][0];
+  planProbe.setAttribute('transform','translate('+(planX+planScale*v)+' 0)');
+  planProbe.style.display=n?'':'none';
+  $('scaleRead').textContent=(u>0?'+':'')+u.toFixed(1)+' m';
+  $('timingGps').textContent=(n?'比对线':'模型线')+'　'+a.toFixed(6)+' N　'+b.toFixed(6)+' E';
+  const x=Math.round(delta*10)/10;
+  const landmark=endpoint?'中墩伸缩缝':'天桥柱中心';
+  $('timingReference').textContent=(n?'比对线':'模型线')+(x===0?'与'+landmark+'对齐':'在'+landmark+'以'+(x<0?'西':'东')+' '+Math.abs(x).toFixed(1)+' m')+
+    (endpoint?'　「50」在前方 '+(d.fifty[0]-u).toFixed(1)+' m':'　红色发车牌在'+(d.boards[0][0]-u>0?'前方 ':'后方 ')+Math.abs(d.boards[0][0]-u).toFixed(1)+' m');
+}
+function planAt(k){
+  endpoint=k;shift.value=comparisons[k];
+  $('startPlan').setAttribute('aria-pressed',String(k===0));$('finishPlan').setAttribute('aria-pressed',String(k===1));
+  $('timingIntro').textContent=k?'沿丰田大桥左车道向东行驶。两块红旗牌之间是飞行终点。再往前约 221 米到 STOP 棚。':'从 Sky Hall 南侧起步，向东偏北约 10°。车头对齐白线。红色发车牌在白线后方约 3.2 米。';
+  $('timingEvidence').textContent=k?
+    '假设黄牌与红牌相距 100 m，按通过时间推算。i20 N、GR Yaris Rally1、GR Yaris Rally2 的红牌至「50」距离分别约 27.9、26.6、24.1 m。取 27 m。Puma 的数字不够清晰。':
+    '按观赛照片里的白色栏杆和车头推算，再用起步车载核对。拍照角度和栏杆间距会影响结果，实际发车位置可能相差几米。坐标取白线对应的道路中线。';
+  $('planSource').href=k?'https://ikkujichiku-toyota.net/wp-content/uploads/2025/07/%E3%83%A9%E3%83%AA%E3%83%BC.pdf#page=2':'https://minkara.carview.co.jp/userid/563049/blog/48756433/';
+  $('planSource').textContent=k?'赛会交通管制图第 2 页':'发车区现场照片';
+  planDraw();
+  const parent=plan.parentElement;
+  parent.scrollLeft=Math.max(0,parent.scrollWidth*planX/1000-parent.clientWidth/2)
+}
+$('timingOpen').onclick=()=>{film.pause();timingRoom.showModal();planAt(index>=37?1:0)};
+$('exitPlan').onclick=()=>timingRoom.close();
+$('startPlan').onclick=()=>planAt(0);
+$('finishPlan').onclick=()=>planAt(1);
+$('photoPlan').hidden=!data.ortho.length;
+$('photoPlan').onclick=()=>{
+  const on=flipLayer('photoPlan');
+  $('planCaption').textContent=on?'航拍拍摄日期与比赛日不同。红线为模型位置。':'按模型尺寸绘制。可临时移动比对线，不修改地图。';
+  planDraw()
+};
+$('goPlan').onclick=()=>{timingRoom.close();go(endpoint?39:0)};
+$('resetPlan').onclick=()=>{shift.value=0;planValue()};
+shift.oninput=planValue;
+function aim(e){
+  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(plan.getScreenCTM().inverse());
+  shift.value=within(Math.round(10*(pt.x-planX)/planScale),-100,100);
+  planValue()
+}
+plan.onpointerdown=e=>{if(e.pointerType==='touch')return;plan.setPointerCapture(e.pointerId);aim(e)};
+plan.onpointermove=e=>{if(plan.hasPointerCapture(e.pointerId)&&e.pointerType!=='touch')aim(e)};
+
+function jumpAt(id,stamp){
+  film.pause();setLabel(id);
+  const a=labels[id+(stamp<labels[id].cam[1]?-1:1)],q=labels[id],u=(stamp-a.cam[1])/(q.cam[1]-a.cam[1]);
+  position(a.s+u*(q.s-a.s));seek(a.cam[cam]+u*(q.cam[cam]-a.cam[cam]))
+}
+const photos=$('photos');
+for(const [id,title] of [[8,'下坡尽头的路宽'],[9,'南场短起伏'],[16,'椭圆场出入口'],[19,'桥下共用场地'],[24,'绕桶出口'],[25,'北场直道起伏'],[31,'桥下双桶掉头'],[32,'上堤坡脚'],[33,'坡顶左掉头']]){
+  const b=document.createElement('button'),num=document.createElement('span'),c=document.createElement('span');
+  const stamp=({16:62,25:92})[id]??labels[id].cam[1],s=Math.round(stamp);
+  num.className='tag';num.textContent=two(Math.floor(s/60))+':'+two(s%60);c.textContent=title;
+  b.append(num,c);photos.querySelector('nav').appendChild(b);
+  b.onclick=()=>{
+    photos.close();
+    if(stamp===labels[id].cam[1])return go(id);
+    jumpAt(id,stamp)
+  }
+}
+if(data.field?.length){
+  const cut=$('fieldCut'),screen=$('fieldScreen');
+  function split(value){
+    cut.value=value;
+    screen.style.setProperty('--cut',value+'%');
+    screen.dataset.at=value;
+    cut.setAttribute('aria-valuetext','现场 '+value+'%，游戏 '+(100-value)+'%')
+  }
+  function field(i){
+    const pair=data.field[i];
+    $('fieldPhoto').src='data:image/jpeg;base64,'+pair.real;
+    $('fieldGame').src='data:image/jpeg;base64,'+pair.game;
+    $('fieldGame').alt='BeamNG 实机画面，'+pair.name;
+    $('fieldGame').style.transform='scale('+pair.scale+')';
+    screen.style.aspectRatio=pair.aspect;
+    [...$('fieldChoices').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+    $('fieldNote').textContent=pair.note;
+  }
+  cut.oninput=()=>split(+cut.value);
+  data.field.forEach((pair,i)=>{
+    const b=document.createElement('button');b.textContent=pair.name;
+    b.id='field'+['Day','Tele','Pair','Phone','Wide','Lawn','Pier'][i];b.onclick=()=>field(i);
+    $('fieldChoices').appendChild(b)
+  });
+  $('realOnly').onclick=()=>split(100);
+  $('gameOnly').onclick=()=>split(0);
+  $('fieldHalf').onclick=()=>split(50);
+  split(50);field(0);
+}else{
+  $('fieldPane').hidden=$('fieldGuide').hidden=true;
+  $('fieldLayout').classList.add('single');
+  photos.querySelector('small').hidden=true;
+}
+$('locate').onclick=()=>{film.pause();photos.showModal();photos.scrollTop=0};
+$('dismiss').onclick=()=>photos.close();
+document.addEventListener('keydown',e=>{
+  if(['VIDEO','SELECT','INPUT'].includes(e.target.tagName)||$('zoom').open||mapRoom.open||bounce.open||profileRoom.open||timingRoom.open||photos.open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowLeft')go(index-1);
+  else if(e.key==='ArrowRight')go(index+1);
+  else if(e.key===' ')toggle();
+  else return;
+  e.preventDefault();
+});
+draw();plot();updateView();
+labels.forEach((q,i)=>$('positions').add(new Option(two(i+1)+'　'+q.title,i)));
+data.cameras.forEach((q,i)=>$('camera').add(new Option(q,i)));
+data.sections.forEach(([i,title])=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>go(i);$('sections').appendChild(b)});
+$('positions').onchange=e=>go(+e.target.value);$('camera').onchange=e=>change(+e.target.value);
+const n=Number(location.hash.slice(1));
+if(Number.isInteger(n)&&n>0&&n<=labels.length)index=n-1;
+if(location.hash==='#field')index=31;
+if(location.hash==='#corner')index=34;
+if(location.hash==='#kerb')index=0;
+if(['#night','#lawn','#exit'].includes(location.hash)){
+  index=location.hash==='#night'?21:location.hash==='#lawn'?31:24;
+  mode.value='night';setMode()
+}
+change(1);
+if(location.hash==='#lawn'){$('locate').click();$('fieldWide')?.click()}
+if(location.hash==='#exit'&&data.profiles){$('profileOpen').click();$('metricExit').click();if(data.trace)$('traceOpen').click()}
+if(location.hash==='#field')$('locate').click();
+if(location.hash==='#corner'||location.hash==='#kerb')enlarge();
+</script></body></html>

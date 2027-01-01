@@ -1,0 +1,58 @@
+[
+  {
+    "name": "rj25_ohashi_under",
+    "class": "SFXSpace",
+    "persistentId": "2d5fc050-27d9-54b4-8a6a-e7f404e9419a",
+    "__parent": "ss14_acoustics",
+    "position": [
+      -24.9214687,
+      204.658218,
+      13.7749996
+    ],
+    "rotationMatrix": [
+      0.996859014,
+      -0.0791999996,
+      0,
+      0.0791999996,
+      0.996859014,
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      144,
+      50,
+      6.55000019
+    ],
+    "soundAmbience": "Level_Under_Bridge_B"
+  },
+  {
+    "name": "rj25_kuzumi_under",
+    "class": "SFXSpace",
+    "persistentId": "3501bd52-93f2-59e8-be72-1373d8dec619",
+    "__parent": "ss14_acoustics",
+    "position": [
+      -140.100006,
+      -177.695175,
+      13.2200003
+    ],
+    "rotationMatrix": [
+      0.998839021,
+      -0.0481639989,
+      0,
+      0.0481639989,
+      0.998839021,
+      0,
+      0,
+      0,
+      1
+    ],
+    "scale": [
+      22,
+      26.3999996,
+      5.69999981
+    ],
+    "soundAmbience": "Level_Under_Bridge"
+  }
+]
