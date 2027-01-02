@@ -144,6 +144,13 @@ def cut_source(work):
                 if o['class']!='DecalRoad' or len(o.get('nodes',[]))<2:
                     filtered.append(o);continue
                 kamo_fields.extend(o,work)
+                if o['name'].startswith(('dr_r_301_4_s1_', 'dr_r_301_5_s1_', 'dr_r_301_48_s1_', 'dr_road_146758127_seg_0_')):
+                    # Keep the decal guides and their editor handles on the regraded road.
+                    p=np.array(o['nodes'],dtype=float)
+                    use=(p[:,0]>380.)&(p[:,0]<450.)&(p[:,1]<-219.)
+                    p[use,2]=earthwork.sample(work.h,*p[use,:2].T).round(4)
+                    o['nodes']=p.tolist()
+                    o['position']=o['nodes'][0][:3]
                 points=np.array(o['nodes'])
                 if district.trim_roads(o,points):
                     stats['distant_decals']+=1
@@ -199,6 +206,7 @@ def cut_source(work):
         pts=np.array([o.get('position',[0,0])[:2] for o in arr])
         ed,ds=distances(pts)
         outer=district.detail_mask(nm,arr,pts)
+        reseated=False
         for i,o in enumerate(arr):
             cl=o['class'];name=o.get('name','')
             if cl=='SimGroup' and name.startswith('tunnel_t00'):stats['auto_tunnel']+=1;continue
@@ -219,6 +227,9 @@ def cut_source(work):
                     # Retire the auto-generated poles along the new deck
                     # and the lights standing in the original crossroads.
                     x,y=xy
+                    if name.startswith('sign_') and 387.<x<453. and -313.<y<-229.:
+                        o['position'][2]=round(float(earthwork.sample(work.h,x,y)),4)
+                        reseated=True
                     if -120<x<194 and abs(y+185.+x*.061)<21. and 'bridge_lamp_' in name:remove=True
                     if ((-395<x<-263 and -207<y<-158) or (-355<x<-310 and -302<y<-155) or
                         (146<x<404 and -303<y<-166 and abs(y+177.+(x-150)*.397)<43.) or
@@ -242,7 +253,7 @@ def cut_source(work):
                     continue
                 kept.add(fn)
             filtered.append(o)
-        if len(filtered)<len(arr) or nm==scene or '/traffic_signals/' in nm:changed[nm]=lines(filtered)
+        if reseated or len(filtered)<len(arr) or nm==scene or '/traffic_signals/' in nm:changed[nm]=lines(filtered)
     if empty_roads:
         dr=P+'Decal_Roads/items.level.json'
         changed[dr]=lines([o for o in items(dr) if o['name'] not in empty_roads])

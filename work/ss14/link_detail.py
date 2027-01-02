@@ -100,6 +100,8 @@ def reserve(m,detail,lo,hi):
     y=np.minimum(x-lo,hi-x)
     width=.172+.361*smooth(y/2.58)
     h=.079+.096*smooth(y/1.26)
+    if hi==387.:
+        h=.019+(h-.019)*smooth((hi-x)/3.6)
     sec=np.zeros((len(x),4,2))
     sec[:,:,0]=width[:,None]*[-1.,1.,1.,-1.]
     sec[:,:,1]=np.stack([-.165+0.*h,-.165+0.*h,h,h],axis=1)
@@ -140,6 +142,11 @@ def road_lines(top,m,stone,steel,props):
             n=normal(p)
             w=np.full(len(x),2.29)
             h=np.full(len(x),.144)
+            if b==388.:
+                # Drop both kerbs to the shoulder after the last lamp.
+                ramp=smooth((b-x)/6.8)
+                w*=.52+.48*ramp
+                h=.012+.132*ramp
             for ix,road in l.stops:
                 delta=np.minimum(abs(x-ix+road+3.31),abs(x-ix-road-3.31))
                 h=np.minimum(h,.014+.13*smooth((delta-1.7)/1.01))

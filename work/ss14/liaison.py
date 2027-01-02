@@ -35,8 +35,8 @@ ey=profile([(-130.,-177.92),(-116.,-177.79),(-81.,-179.73),(-31.,-182.51),
 ez=profile([(-116.,18.187),(-108.,18.232),(-27.,18.583),(34.,18.67),(111.,18.52),
             (152.,18.326),(166.,18.233),(174.,18.105),(180.,17.92),(203.,16.831),
             (227.,15.847),(252.,15.338),(274.,15.157),(290.,14.781),
-            (306.,14.003),(east,13.677),(329.,13.321),(348.,12.415),(368.,11.19),
-            (388.,10.212),(403.,9.945)])
+            (306.,14.003),(east,13.677),(329.,13.321),(348.,12.985),(368.,12.675),
+            (388.,12.442),(403.,12.293)])
 def section(x,d=0.):
     x,d=np.broadcast_arrays(np.asarray(x,dtype=float),np.asarray(d,dtype=float))
     k=x<-262.+1.e-7
@@ -304,9 +304,43 @@ def south_exit():
 customer,merge=south_exit()
 
 
+def stadium_exit(ground,x,y,layers,source,noise):
+    # Extend the last oblique cross-section of Route 301 into the two
+    # terrain roads. The original 1 m terrain rises 3 m at this join.
+    box=(x>361)&(x<464)&(y>-337)&(y<-217)
+    origin=section(388.)
+    n=unit((section(388.,1.)-origin)[:2])
+    dx=x[box]-origin[0];dy=y[box]-origin[1]
+    s=dx*n[1]-dy*n[0]
+    u=dx*n[0]+dy*n[1]
+    # Midway between MapNG's two carriageways. The bend starts at the
+    # side street. Preserve the crossfall through the first road joint.
+    center=profile([(0.,0.),(9.,.14),(15.,-.2),(30.,-2.34),(45.,-5.22),
+                    (60.,-8.52),(80.,-13.48)])(np.clip(s,0.,80.))
+    v=abs(u-center)
+    h=profile([(-5.,section(383.6)[2]),(0.,origin[2]),(12.,12.32),
+               (33.,12.205),(51.,12.086),(69.,11.99)])(s)
+    crown=.075*np.minimum(1.,v/np.linalg.norm(section(388.,1.)[:2]-origin[:2]))
+    target=h-crown-.011
+    k=smooth((s+1.4)/2.1)*smooth((69.-s)/26.)*smooth((21.-v)/9.5)
+    # The branch to the car park joins the northern lanes at s=11.3.
+    # Give the junction a shared surface before the access road descends.
+    width=smooth((10.-abs(s-11.22+.025*(u-10.)))/6.)
+    branch=width*smooth((48.-u)/12.)*smooth((u-7.)/3.)
+    access=profile([(9.,12.234),(13.,12.2),(26.,11.55),(36.,10.95),(46.,10.56),(50.,10.48)])(np.clip(u,9.,50.))
+    blend=smooth((u-10.)/6.)
+    target+=width*blend*(access-target)
+    ground[box]+=(target-ground[box])*np.maximum(k,branch)
+    # Continue the grass strip between the two separate asphalt decals.
+    median=box.copy()
+    median[box]=(s>1.)&(s<36.)&(v<1.56)
+    layers[median]=9
+    source[median]=np.array([56.,94.,79.])+noise[median,None]*.62
+
 def verges(ground,x,y,d,layers,source,noise):
     from street_scene import courts
     courts(ground,x,y,d,layers,source,noise)
+    stadium_exit(ground,x,y,layers,source,noise)
     # Ease the river bank into the bridge, underneath a suspended deck.
     # Retain the lower raceway, water, and the towpath under the span.
     a=(x>146.)&(x<173.)&(abs(y+194.)<20.)
